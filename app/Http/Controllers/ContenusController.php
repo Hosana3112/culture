@@ -7,13 +7,22 @@ use App\Models\TypeContenue;
 use App\Models\Utilisateur;
 use App\Models\Region;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ContenusController extends Controller
 {
     public function index()
     {
-        $contenus = Contenu::all();
+         $user = Auth::user();
+          if ($user->role_id == 2) { // 2 = Modérateur
+        // Optionnel : filtrer seulement certains contenus pour les modérateurs
+        $contenus = Contenu::where('statut', '!=', 'Validé')->get();
+        } else {
+          $contenus = Contenu::all();
+      }
+    
         return view('contenus.index', compact('contenus'));
+       
     }
 
     public function create()
@@ -45,8 +54,7 @@ class ContenusController extends Controller
 
     public function show(Contenu $contenu)
     {
-    
-         return view('contenus.show', compact('contenu'));
+        return view('contenus.show', compact('contenu'));
     }
 
     public function edit(Contenu $contenu)
@@ -80,27 +88,28 @@ class ContenusController extends Controller
             ->with('success', 'Contenu supprimé avec succès.');
     }
 
-     /**
+    /**
      * Valider un contenu (accessible seulement aux administrateurs et modérateurs)
      */
     public function valider(Contenu $contenu)
     {
-        // Vérifier si l'utilisateur est administrateur ou modérateur
-           $user = Auth::user();
+        // Vérifier si l'utilisateur est administrateur ou modérateur par ID
+        $user = Auth::user();
     
-    if (!$user || !in_array($user->role, ['Admin', 'Modérateur'])) {
+        // 1 = Admin, 2 = Modérateur
+        if (!$user || !in_array($user->role_id, [1, 2])) {
+            return redirect()->route('contenus.show', $contenu)
+                ->with('error', 'Vous n\'avez pas les permissions pour valider ce contenu.');
+        }
+
+        // Mettre à jour le statut et enregistrer le modérateur
+        $contenu->update([
+            'statut' => 'Validé',
+            'moderateur_id' => $user->id,
+            'date_validation' => now()
+        ]);
+
         return redirect()->route('contenus.show', $contenu)
-            ->with('error', 'Vous n\'avez pas les permissions pour valider ce contenu.');
-    }
-
-    // Mettre à jour le statut et enregistrer le modérateur
-    $contenu->update([
-        'statut' => 'Validé',
-        'moderateur_id' => $user->id,
-        'date_validation' => now()
-    ]);
-
-    return redirect()->route('contenus.show', $contenu)
-        ->with('success', 'Contenu validé avec succès.');
+            ->with('success', 'Contenu validé avec succès.');
     }
 }

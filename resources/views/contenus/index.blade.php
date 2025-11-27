@@ -7,9 +7,13 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center">
                     <h3 class="card-title mb-0 me-3">Liste des Contenus Culturels</h3>
-                    <a href="{{ route('contenus.create') }}" class="btn btn-primary btn-sm">
-                        <i class="bi bi-plus-circle"></i> Nouveau
-                    </a>
+                    @auth
+                        @if(Auth::user()->role_id == 1) {{-- Seulement pour les Admins --}}
+                            <a href="{{ route('contenus.create') }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus-circle"></i> Nouveau
+                            </a>
+                        @endif
+                    @endauth
                 </div>
             </div>
         </div>
@@ -30,6 +34,7 @@
                             <th>Titre</th>
                             <th>Auteur</th>
                             <th>Région</th>
+                            <th>Statut</th>
                             <th>Date</th>
                             <th>Actions</th>
                         </tr>
@@ -64,30 +69,50 @@
                                     <span class="text-muted">-</span>
                                 @endif
                             </td>
+                            <td>
+                                @if($contenu->statut == 'Validé')
+                                    <span class="badge bg-success">Validé</span>
+                                @elseif($contenu->statut == 'Brouillon')
+                                    <span class="badge bg-secondary">Brouillon</span>
+                                @elseif($contenu->statut == 'En attente')
+                                    <span class="badge bg-warning">En attente</span>
+                                @else
+                                    <span class="badge bg-info">{{ $contenu->statut }}</span>
+                                @endif
+                            </td>
                             <td data-order="{{ $contenu->created_at->timestamp }}">
                                 {{ $contenu->created_at->format('d/m/Y') }}
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
+                                    <!-- Bouton Voir - Toujours visible -->
                                     <a href="{{ route('contenus.show', $contenu->id) }}" class="btn btn-success" title="Voir">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <a href="{{ route('contenus.edit', $contenu->id) }}" class="btn btn-warning" title="Modifier">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <form action="{{ route('contenus.destroy', $contenu->id) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger" title="Supprimer" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce contenu ?')">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
+                                    
+                                    @auth
+                                        @if(Auth::user()->role_id == 1) {{-- Seulement pour les Admins --}}
+                                            <!-- Bouton Modifier - Seulement pour les Admins -->
+                                            <a href="{{ route('contenus.edit', $contenu->id) }}" class="btn btn-warning" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            
+                                            <!-- Bouton Supprimer - Seulement pour les Admins -->
+                                            <form action="{{ route('contenus.destroy', $contenu->id) }}" method="POST" style="display: inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger" title="Supprimer" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce contenu ?')">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endauth
                                 </div>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted">Aucun contenu trouvé</td>
+                            <td colspan="7" class="text-center text-muted">Aucun contenu trouvé</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -109,13 +134,13 @@ $(document).ready(function() {
         autoWidth: false,
         columnDefs: [
             {
-                targets: 5, // Colonne Actions
+                targets: 6, // Colonne Actions (changé de 5 à 6 car ajout d'une colonne)
                 orderable: false,
                 searchable: false,
                 width: '120px'
             },
             {
-                targets: 4, // Colonne Date
+                targets: 5, // Colonne Date (changé de 4 à 5)
                 type: 'date-euro'
             },
             {
@@ -129,7 +154,7 @@ $(document).ready(function() {
                 orderable: true
             }
         ],
-        order: [[4, 'desc']], // Tri par date de création décroissante
+        order: [[5, 'desc']], // Tri par date de création décroissante (changé de 4 à 5)
         pageLength: 25,
         lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Tous"]]
     });

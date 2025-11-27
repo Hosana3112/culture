@@ -7,62 +7,21 @@
             <h3 class="card-title">Détails du Contenu</h3>
         </div>
         <div class="card-body">
-            <!-- Section Validation -->
-            @auth
-                @php
-                    $userRole = Auth::user()->role ?? null;
-                    // CORRECTION ICI : Utiliser les mêmes majuscules que dans la base de données
-                    $canValidate = in_array($userRole, ['Admin', 'Modérateur']);
-                    $isValidated = $contenu->statut == 'Validé';
-                @endphp
-
-                @if($canValidate && !$isValidated)
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <div class="card border-warning">
-                                <div class="card-header bg-warning text-white">
-                                    <h5 class="card-title mb-0">
-                                        <i class="fas fa-check-circle"></i> Validation du Contenu
-                                    </h5>
-                                </div>
-                                <div class="card-body">
-                                    <p class="mb-3">
-                                        <i class="fas fa-info-circle text-info"></i>
-                                        En tant que <strong>{{ $userRole }}</strong>, vous pouvez valider ce contenu pour publication.
-                                    </p>
-                                    <form action="{{ route('contenus.valider', $contenu->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        @method('PUT')
-                                        <button type="submit" class="btn btn-success btn-lg" 
-                                                onclick="return confirm('Êtes-vous sûr de vouloir valider ce contenu ?')">
-                                            <i class="fas fa-check"></i> Valider le Contenu
-                                        </button>
-                                    </form>
-                                    <small class="text-muted d-block mt-2">
-                                        Une fois validé, le contenu pourra être publié sur le front-end.
-                                        Votre nom sera enregistré en tant que modérateur.
-                                    </small>
-                                </div>
-                            </div>
+            <!-- Message si le contenu est déjà validé -->
+            @if($contenu->statut == 'Validé')
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i>
+                            <strong>Contenu validé</strong> - Ce contenu a été validé le 
+                            {{ $contenu->date_validation->format('d/m/Y à H:i') }}
+                            @if($contenu->moderateur)
+                                par {{ $contenu->moderateur->prenom }} {{ $contenu->moderateur->nom }}
+                            @endif
                         </div>
                     </div>
-                @endif
-
-                @if($isValidated)
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <div class="alert alert-success">
-                                <i class="fas fa-check-circle"></i>
-                                <strong>Contenu validé</strong> - Ce contenu a été validé le 
-                                {{ $contenu->date_validation->format('d/m/Y à H:i') }}
-                                @if($contenu->moderateur)
-                                    par {{ $contenu->moderateur->prenom }} {{ $contenu->moderateur->nom }}
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
-            @endauth
+                </div>
+            @endif
 
             <div class="row">
                 <div class="col-md-6">
@@ -258,12 +217,11 @@
                     <i class="fas fa-arrow-left"></i> Retour à la liste
                 </a>
                 
-                <!-- Bouton de validation en bas -->
+                <!-- Bouton de validation en bas seulement -->
                 @auth
                     @php
-                        $userRole = Auth::user()->role ?? null;
-                        // CORRECTION ICI AUSSI
-                        $canValidate = in_array($userRole, ['Admin', 'Modérateur']);
+                        $userRoleId = Auth::user()->role_id ?? null;
+                        $canValidate = in_array($userRoleId, [1, 2]);
                         $isValidated = $contenu->statut == 'Validé';
                     @endphp
 

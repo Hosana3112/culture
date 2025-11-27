@@ -10,11 +10,20 @@ use App\Models\TypeContenue;
 use App\Models\Region;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+
+        $user = Auth::user();
+        
+        // Rediriger les modérateurs vers l'index des contenus
+        if ($user->role_id == 2) { // 2 = Modérateur
+            return redirect()->route('contenus.index');
+        }
+
         // Statistiques principales
         $stats = [
             'total_contenus' => Contenu::count(),
