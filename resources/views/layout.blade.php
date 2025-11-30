@@ -52,7 +52,28 @@
             --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
         }
         
-        /* LOGO RÉDUIT */
+        /* LOGO DANS LE HEADER - REDIMENSIONNÉ */
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+        }
+        
+        .navbar-logo img {
+            max-height: 28px;
+            width: auto;
+            object-fit: contain;
+        }
+        
+        .navbar-logo-text {
+            color: var(--primary-color) !important;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0;
+        }
+        
+        /* LOGO RÉDUIT dans sidebar */
         .sidebar-brand {
             padding: 0.75rem 1rem;
             border-bottom: 1px solid var(--border-color);
@@ -74,7 +95,7 @@
         }
         
         .logo img {
-            max-height: 35px;
+            max-height: 30px;
             width: auto;
             object-fit: contain;
         }
@@ -82,13 +103,39 @@
         .brand-text {
             color: var(--primary-color) !important;
             font-weight: 600;
-            font-size: 1rem;
+            font-size: 0.9rem;
             margin: 0;
             line-height: 1.2;
         }
+
+        /* AVATARS PAR DÉFAUT */
+        .user-image-default {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            font-size: 1rem;
+            background: var(--accent-color);
+        }
+
+        .user-image-default i {
+            font-size: 1.2rem;
+        }
+
+        .user-header .user-image-default {
+            width: 90px;
+            height: 90px;
+            font-size: 2.5rem;
+        }
+
+        .user-header .user-image-default i {
+            font-size: 3rem;
+        }
         
-        /* Styles pour modérateur (sans sidebar/header) */
-        .moderator-layout .app-header,
+        /* Styles pour modérateur (sans sidebar) */
         .moderator-layout .app-sidebar,
         .moderator-layout .app-footer {
             display: none;
@@ -291,7 +338,7 @@
             }
             
             .brand-text {
-                font-size: 0.9rem;
+                font-size: 0.8rem;
             }
             
             .small-box .inner h3 {
@@ -299,11 +346,19 @@
             }
             
             .logo img {
-                max-height: 30px;
+                max-height: 25px;
             }
             
             .sidebar-brand {
                 padding: 0.5rem 0.75rem;
+            }
+            
+            .navbar-logo-text {
+                display: none;
+            }
+            
+            .navbar-logo img {
+                max-height: 24px;
             }
         }
     </style>
@@ -312,11 +367,17 @@
 
   <body class="layout-fixed sidebar-expand-lg bg-body-tertiary @if(Auth::user()->role_id == 2) moderator-layout @endif">
     <div class="app-wrapper">
-      <!-- Header - Caché pour modérateur -->
-      @if(Auth::user()->role_id != 2)
+      <!-- Header - Visible pour tous mais sans menu "Gestion" pour modérateur -->
       <nav class="app-header navbar navbar-expand bg-body">
         <div class="container-fluid">
+          <!-- Logo redimensionné -->
+          <div class="navbar-logo">
+            <img src="{{URL::asset('adminlte/img/logoculture__2_-removebg-preview.png')}}" alt="BéninCulture Logo">
+            <span class="navbar-logo-text">BéninCulture</span>
+          </div>
+          
           <ul class="navbar-nav">
+            @if(Auth::user()->role_id != 2)
             <li class="nav-item">
               <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
                 <i class="bi bi-list"></i>
@@ -339,6 +400,14 @@
                 <li><a class="dropdown-item" href="{{ route('commentaires.index') }}"><i class="bi bi-chat-dots me-2"></i>Commentaires</a></li>
               </ul>
             </li>
+            @else
+            <!-- Pour modérateur : juste le bouton menu caché -->
+            <li class="nav-item" style="visibility: hidden;">
+              <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+            @endif
           </ul>
           
           <ul class="navbar-nav ms-auto">
@@ -379,23 +448,67 @@
             
             <li class="nav-item dropdown user-menu">
               <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
-                <img
-                  src="{{ Auth::user()->photo ?? URL::asset('adminlte/img/default-user.png') }}"
-                  class="user-image rounded-circle shadow me-2"
-                  alt="Image Utilisateur"
-                />
-                <span class="d-none d-md-inline">{{ Auth::user()->prenom ?? 'Utilisateur' }} {{ Auth::user()->nom ?? '' }}</span>
+                <!-- Photo de profil dynamique -->
+                @php
+                    $user = Auth::user();
+                    $sexe = strtolower($user->sexe ?? '');
+                    
+                    // Déterminer l'icône selon le sexe
+                    if ($sexe === 'homme') {
+                        $avatarIcon = 'bi-person';
+                    } elseif ($sexe === 'femme') {
+                        $avatarIcon = 'bi-person-fill';
+                    } else {
+                        $avatarIcon = 'bi-person';
+                    }
+                    
+                    $hasPhoto = false;
+                    $photoUrl = null;
+                    
+                    if ($user->photo && file_exists(storage_path('app/public/' . $user->photo))) {
+                        $hasPhoto = true;
+                        $photoUrl = asset('storage/' . $user->photo);
+                    }
+                @endphp
+
+                @if($hasPhoto)
+                  <img
+                    src="{{ $photoUrl }}"
+                    class="user-image rounded-circle shadow me-2"
+                    alt="Photo de profil"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="user-image-default shadow me-2" style="display: none;">
+                    <i class="{{ $avatarIcon }}"></i>
+                  </div>
+                @else
+                  <div class="user-image-default shadow me-2">
+                    <i class="{{ $avatarIcon }}"></i>
+                  </div>
+                @endif
+                <span class="d-none d-md-inline">{{ $user->prenom ?? 'Utilisateur' }} {{ $user->nom ?? '' }}</span>
               </a>
               <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                 <li class="user-header text-bg-primary">
-                  <img
-                    src="{{ Auth::user()->photo ?? URL::asset('adminlte/img/default-user.png') }}"
-                    class="rounded-circle shadow"
-                    alt="Image Utilisateur"
-                  />
+                  <!-- Photo dans le dropdown -->
+                  @if($hasPhoto)
+                    <img
+                      src="{{ $photoUrl }}"
+                      class="rounded-circle shadow"
+                      alt="Photo de profil"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    />
+                    <div class="user-image-default shadow" style="display: none;">
+                      <i class="{{ $avatarIcon }}"></i>
+                    </div>
+                  @else
+                    <div class="user-image-default shadow">
+                      <i class="{{ $avatarIcon }}"></i>
+                    </div>
+                  @endif
                   <p>
-                    {{ Auth::user()->prenom ?? 'Utilisateur' }} {{ Auth::user()->nom ?? '' }}
-                    <small>{{ Auth::user()->role->nom ?? 'Administrateur' }}</small>
+                    {{ $user->prenom ?? 'Utilisateur' }} {{ $user->nom ?? '' }}
+                    <small>{{ $user->role->nom ?? 'Administrateur' }}</small>
                   </p>
                 </li>
                 <li class="user-body">
@@ -417,13 +530,12 @@
           </ul>
         </div>
       </nav>
-      @endif
       
       <!-- Sidebar - Caché pour modérateur -->
       @if(Auth::user()->role_id != 2)
       <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="light">
         <div class="sidebar-brand">
-          <a href="{{ route('dashboard') }}" class="brand-link">
+          <a href="{{ route('dashboard-custom') }}" class="brand-link">
             <div class="logo">
               <img src="{{URL::asset('adminlte/img/logoculture__2_-removebg-preview.png')}}" alt="BéninCulture Logo">
             </div>
@@ -543,7 +655,7 @@
               <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-end">
                   @if(Auth::user()->role_id != 2)
-                  <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Accueil</a></li>
+                  <li class="breadcrumb-item"><a href="{{ route('dashboard-custom') }}">Accueil</a></li>
                   @endif
                   <li class="breadcrumb-item active">@yield('breadcrumb', 'Tableau de Bord')</li>
                 </ol>

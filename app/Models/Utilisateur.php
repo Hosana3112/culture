@@ -2,109 +2,72 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-/**
- * Class Utilisateur
- * 
- * @property int $id
- * @property string $nom
- * @property string $prenom
- * @property string $email
- * @property string $mot_de_passe
- * @property string $sexe
- * @property Carbon $date_inscription
- * @property Carbon $date_naissance
- * @property string|null $statut
- * @property string|null $photo
- * @property int $langue_id
- * @property int $role_id
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * 
- * @property Langue $langue
- * @property Role $role
- * @property Collection|Commentaire[] $commentaires
- *
- * @package App\Models
- */
-class Utilisateur extends Authenticatable // CORRECTION : "Authenticatable" pas "Authentificable"
+class Utilisateur extends Authenticatable
 {
-    use Notifiable;
+    use HasFactory, Notifiable;
 
     protected $table = 'utilisateurs';
-
-    // CORRECTION : Ajouter les champs exacts de votre table
+    
     protected $fillable = [
         'nom',
         'prenom',
         'email',
         'mot_de_passe',
         'sexe',
-        'date_inscription',
         'date_naissance',
         'statut',
-        'photo',
+        'photo_chemin',
+        'photo_nom_original',
+        'photo_mime_type',
+        'photo_taille',
+        'photo_description',
         'langue_id',
         'role_id'
     ];
 
-    // CORRECTION : Cacher le mot_de_passe et ajouter remember_token
     protected $hidden = [
         'mot_de_passe',
         'remember_token',
     ];
 
-    // CORRECTION : Ajouter les casts pour les dates
     protected $casts = [
         'date_inscription' => 'datetime',
         'date_naissance' => 'date',
-        'email_verified_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'mot_de_passe' => 'hashed',
     ];
 
-    /**
-     * Get the password for the user.
-     * Surcharge pour utiliser "mot_de_passe" au lieu de "password"
-     */
-    public function getAuthPassword()
-    {
-        return $this->mot_de_passe;
-    }
-
-    /**
-     * Get the column name for the "remember me" token.
-     */
-    public function getRememberTokenName()
-    {
-        return 'remember_token';
-    }
-
-    /**
-     * Get the user's full name.
-     */
-    public function getNomCompletAttribute()
-    {
-        return $this->prenom . ' ' . $this->nom;
-    }
-
+    // Relations
     public function langue()
     {
-        return $this->belongsTo(Langue::class, 'langue_id');
+        return $this->belongsTo(Langue::class);
     }
 
     public function role()
     {
-        return $this->belongsTo(Role::class, 'role_id');
+        return $this->belongsTo(Role::class);
     }
 
-    public function commentaires()
+    // Accessors
+    public function getPhotoUrlAttribute()
     {
-        return $this->hasMany(Commentaire::class, 'user_id');
+        if (!$this->photo_chemin) {
+            return null;
+        }
+        return Storage::url($this->photo_chemin);
+    }
+
+    public function getAgeAttribute()
+    {
+        return $this->date_naissance ? $this->date_naissance->age : null;
+    }
+
+    public function getNomCompletAttribute()
+    {
+        return $this->prenom . ' ' . $this->nom;
     }
 }

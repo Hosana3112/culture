@@ -12,11 +12,14 @@
 </div>
 @endsection
 
+@section('page_title', 'Tableau de Bord')
+@section('breadcrumb', 'Tableau de Bord')
+
 @section('content')
 <div class="row">
-    <!-- Vos widgets de statistiques restent identiques -->
+    <!-- Vos widgets de statistiques -->
     <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-primary">
+        <div class="small-box bg-primary text-white">
             <div class="inner">
                 <h3>{{ $stats['total_contenus'] ?? 0 }}</h3>
                 <p>Contenus Culturels</p>
@@ -31,7 +34,7 @@
     </div>
     
     <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-success">
+        <div class="small-box bg-success text-white">
             <div class="inner">
                 <h3>{{ $stats['total_utilisateurs'] ?? 0 }}</h3>
                 <p>Utilisateurs</p>
@@ -46,7 +49,7 @@
     </div>
     
     <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-warning">
+        <div class="small-box bg-warning text-dark">
             <div class="inner">
                 <h3>{{ $stats['total_commentaires'] ?? 0 }}</h3>
                 <p>Commentaires</p>
@@ -62,7 +65,7 @@
     </div>
     
     <div class="col-lg-3 col-6">
-        <div class="small-box text-bg-danger">
+        <div class="small-box bg-danger text-white">
             <div class="inner">
                 <h3>{{ $stats['total_medias'] ?? 0 }}</h3>
                 <p>Médias</p>
@@ -90,8 +93,8 @@
     </div>
     
     <div class="col-lg-5 connectedSortable">
-        <div class="card text-white bg-primary bg-gradient border-primary mb-4">
-            <div class="card-header border-0">
+        <div class="card border-primary mb-4">
+            <div class="card-header">
                 <h3 class="card-title">Répartition par Région</h3>
                 <div class="card-tools">
                     <button type="button" class="btn btn-primary btn-sm" data-lte-toggle="card-collapse">
@@ -104,61 +107,12 @@
                 <div id="regions-chart" style="height: 250px"></div>
             </div>
         </div>
-        
-        <!-- Derniers commentaires - CORRECTIONS ICI -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h3 class="card-title">Derniers Commentaires</h3>
-            </div>
-            <div class="card-body p-0">
-                @if(isset($recent_comments) && $recent_comments->count() > 0)
-                    <div class="list-group list-group-flush">
-                        @foreach($recent_comments as $comment)
-                        <div class="list-group-item">
-                            <div class="d-flex w-100 justify-content-between">
-                                <h6 class="mb-1">
-                                    @if($comment->utilisateur) {{-- CORRECTION: utilisateur au lieu de user --}}
-                                        {{ $comment->utilisateur->prenom }} {{ $comment->utilisateur->nom }}
-                                    @else
-                                        Utilisateur inconnu
-                                    @endif
-                                </h6>
-                                <small class="text-muted">
-                                    {{ $comment->date->diffForHumans() }} {{-- CORRECTION: date au lieu de created_at --}}
-                                </small>
-                            </div>
-                            <p class="mb-1">{{ Str::limit($comment->texte, 80) }}</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted">
-                                    Note: 
-                                    @for($i = 1; $i <= 5; $i++)
-                                        @if($i <= $comment->note)
-                                            <i class="bi bi-star-fill text-warning"></i>
-                                        @else
-                                            <i class="bi bi-star text-secondary"></i>
-                                        @endif
-                                    @endfor
-                                </small>
-                                <a href="{{ route('commentaires.show', $comment->id_commentaire) }}" class="btn btn-sm btn-outline-primary">Voir</a>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="text-center p-4">
-                        <p class="text-muted mb-0">Aucun commentaire récent</p>
-                    </div>
-                @endif
-            </div>
-        </div>
     </div>
 </div>
 @endsection
 
 @push('scripts')
-<!-- ApexCharts -->
 <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"></script>
-
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Graphique des contenus par type
@@ -210,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
             type: 'donut',
         },
         labels: @json($stats['regions'] ?? []),
-        colors: ['#008751', '#fcd116', '#e70013', '#17a2b8', '#6f42c1', '#fd7e14'],
+        colors: ['#008751', '#6c757d', '#17a2b8', '#fd7e14', '#6f42c1', '#20c997'],
         legend: {
             position: 'bottom'
         },

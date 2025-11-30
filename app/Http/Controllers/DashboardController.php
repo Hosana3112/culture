@@ -16,7 +16,6 @@ class DashboardController extends Controller
 {
     public function index()
     {
-
         $user = Auth::user();
         
         // Rediriger les modérateurs vers l'index des contenus
@@ -60,6 +59,51 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('dashboard', compact('stats', 'recent_comments'));
+        // Préparer les données pour l'avatar de l'utilisateur connecté
+        $userAvatarData = $this->getUserAvatarData($user);
+
+        return view('dashboard', compact('stats', 'recent_comments', 'userAvatarData'));
+    }
+
+    /**
+     * Préparer les données pour l'avatar de l'utilisateur
+     */
+    private function getUserAvatarData($user)
+    {
+        $sexe = strtolower($user->sexe ?? '');
+        
+        // Déterminer la classe CSS et l'initiale selon le sexe
+        if ($sexe === 'homme') {
+            $avatarClass = 'male';
+            $avatarInitial = 'H';
+        } elseif ($sexe === 'femme') {
+            $avatarClass = 'female';
+            $avatarInitial = 'F';
+        } else {
+            $avatarClass = 'neutral';
+            $avatarInitial = 'U';
+        }
+
+        // Vérifier si l'utilisateur a une photo
+        $hasPhoto = false;
+        $photoUrl = null;
+        
+        if ($user->photo) {
+            // Vérifier si le fichier existe dans le storage
+            $photoPath = storage_path('app/public/' . $user->photo);
+            if (file_exists($photoPath)) {
+                $hasPhoto = true;
+                $photoUrl = asset('storage/' . $user->photo);
+            }
+        }
+
+        return [
+            'hasPhoto' => $hasPhoto,
+            'photoUrl' => $photoUrl,
+            'avatarClass' => $avatarClass,
+            'avatarInitial' => $avatarInitial,
+            'userName' => ($user->prenom ?? 'Utilisateur') . ' ' . ($user->nom ?? ''),
+            'userRole' => $user->role->nom ?? 'Administrateur'
+        ];
     }
 }
