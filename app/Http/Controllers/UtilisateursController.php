@@ -1,100 +1,71 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Models;
 
-use App\Models\Utilisateur;
-use App\Models\Langue;
-use App\Models\Role;
-use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class UtilisateursController extends Controller
+class Utilisateur extends Authenticatable
 {
-    public function index()
-    {
-        $utilisateurs = Utilisateur::with(['langue', 'role'])->get();
-        return view('utilisateurs.index', compact('utilisateurs'));
-    }
+    use HasFactory, Notifiable;
 
-    public function create()
-    {
-       $langues = \App\Models\Langue::all();
-       $roles = \App\Models\Role::all();
+    protected $table = 'utilisateurs';
     
-       return view('utilisateurs.create', compact('langues', 'roles'));
+    protected $fillable = [
+        'nom',
+        'prenom',
+        'email',
+        'mot_de_passe',
+        'sexe',
+        'date_naissance',
+        'statut',
+        'photo_chemin',
+        'photo_nom_original',
+        'photo_mime_type',
+        'photo_taille',
+        'photo_description',
+        'langue_id',
+        'role_id'
+    ];
+
+    protected $hidden = [
+        'mot_de_passe',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'date_inscription' => 'datetime',
+        'date_naissance' => 'date',
+    ];
+
+    // Relations
+    public function langue()
+    {
+        return $this->belongsTo(Langue::class);
     }
 
-    public function store(Request $request)
+    public function role()
     {
-        $request->validate([
-            'nom' => 'required|string|max:255',
-            'prenom' => 'required|string|max:255',
-            'email' => 'required|email|unique:utilisateurs',
-            'mot_de_passe' => 'required|string|min:6',
-            'sexe' => 'required|in:M,F',
-            'date_naissance' => 'required|date',
-            'statut' => 'nullable|string|max:255',
-            'photo' => 'nullable|string|max:255',
-            'langue_id' => 'required|integer|exists:langues,id',
-            'role_id' => 'required|integer|exists:roles,id'
-        ]);
-
-        // Ajouter la date d'inscription automatiquement
-        $data = $request->all();
-        $data['date_inscription'] = Carbon::now();
-
-        Utilisateur::create($data);
-
-        return redirect()->route('utilisateurs.index')
-            ->with('success', 'Utilisateur créé avec succès.');
+        return $this->belongsTo(Role::class);
     }
 
-    public function show(Utilisateur $utilisateur)
+    // Accessors
+    public function getPhotoUrlAttribute()
     {
-        $utilisateur->load(['langue', 'role']);
-        return view('utilisateurs.show', compact('utilisateur'));
-    }
-
-    public function edit(Utilisateur $utilisateur)
-    {
-        $langues = Langue::all();
-        $roles = Role::all();
-        
-        return view('utilisateurs.edit', compact('utilisateur', 'langues', 'roles'));
-    }
-
-    public function update(Request $request, Utilisateur $utilisateur)
-    {
-        $request->validate([
-            'nom' => 'required|string|max:255',
-            'prenom' => 'required|string|max:255',
-            'email' => 'required|email|unique:utilisateurs,email,' . $utilisateur->id,
-            'mot_de_passe' => 'sometimes|string|min:6',
-            'sexe' => 'required|in:M,F',
-            'date_naissance' => 'required|date',
-            'statut' => 'nullable|string|max:255',
-            'photo' => 'nullable|string|max:255',
-            'langue_id' => 'required|integer|exists:langues,id',
-            'role_id' => 'required|integer|exists:roles,id'
-        ]);
-
-        // Si le mot de passe n'est pas modifié, on le retire des données
-        $data = $request->all();
-        if (empty($data['mot_de_passe'])) {
-            unset($data['mot_de_passe']);
+        if (!$this->photo_chemin) {
+            return null;
         }
-
-        $utilisateur->update($data);
-
-        return redirect()->route('utilisateurs.index')
-            ->with('success', 'Utilisateur mis à jour avec succès.');
+        return Storage::url($this->photo_chemin);
     }
 
-    public function destroy(Utilisateur $utilisateur)
+    public function getAgeAttribute()
     {
-        $utilisateur->delete();
+        return $this->date_naissance->age;
+    }
 
-        return redirect()->route('utilisateurs.index')
-            ->with('success', 'Utilisateur supprimé avec succès.');
+    public function getNomCompletAttribute()
+    {
+        return $this->prenom . ' ' . $this->nom;
     }
 }

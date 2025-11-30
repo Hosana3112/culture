@@ -14,6 +14,9 @@ return new class extends Migration
         Schema::create('medias', function (Blueprint $table) {
             $table->increments('id');
             $table->string('chemin');
+            $table->string('nom_original');
+            $table->string('mime_type')->nullable();
+            $table->integer('taille')->nullable();
             $table->text('description')->nullable();
             $table->unsignedInteger('type_media_id');
             $table->foreign('type_media_id')->references('id')->on('type_medias');
