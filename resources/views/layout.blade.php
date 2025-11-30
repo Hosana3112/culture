@@ -1,16 +1,12 @@
 <!doctype html>
 <html lang="fr">
-  <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>@yield('title', 'Culture Béninoise | Admin')</title>
-    <!--begin::Accessibility Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#008751" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
-    <!--end::Accessibility Meta Tags-->
-    <!--begin::Primary Meta Tags-->
     <meta name="title" content="Culture Béninoise | Admin" />
     <meta name="author" content="Culture Béninoise" />
     <meta
@@ -21,12 +17,8 @@
       name="keywords"
       content="bénin, culture, administration, patrimoine"
     />
-    <!--end::Primary Meta Tags-->
-    <!--begin::Accessibility Features-->
     <meta name="supported-color-schemes" content="light dark" />
     <link rel="preload" href="{{URL::asset('adminlte/css/adminlte.css')}}" />
-    <!--end::Accessibility Features-->
-    <!--begin::Fonts-->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
@@ -35,33 +27,21 @@
       media="print"
       onload="this.media='all'"
     />
-    <!--end::Fonts-->
-    <!--begin::Third Party Plugin(OverlayScrollbars)-->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
       crossorigin="anonymous"
     />
-    <!--end::Third Party Plugin(OverlayScrollbars)-->
-    <!--begin::Third Party Plugin(Bootstrap Icons)-->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
       crossorigin="anonymous"
     />
-    <!--end::Third Party Plugin(Bootstrap Icons)-->
-    <!--begin::Required Plugin(AdminLTE)-->
     <link rel="stylesheet" href="{{URL::asset('adminlte/css/adminlte.css')}}" />
-    <!--end::Required Plugin(AdminLTE)-->
-    
-    <!-- ApexCharts pour les graphiques -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css" />
-    
     <link rel="stylesheet" href="{{ asset('adminlte/css/dataTables.bootstrap5.min.css') }}">
 
-    <!-- Styles personnalisés Bénin -->
     <style>
-        /* Variables de couleurs simplifiées */
         :root {
             --primary-color: #008751;
             --secondary-color: #f8f9fa;
@@ -72,7 +52,57 @@
             --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
         }
         
-        /* Navbar simplifiée */
+        /* LOGO RÉDUIT */
+        .sidebar-brand {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .brand-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            gap: 0.4rem;
+        }
+        
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .logo img {
+            max-height: 35px;
+            width: auto;
+            object-fit: contain;
+        }
+        
+        .brand-text {
+            color: var(--primary-color) !important;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0;
+            line-height: 1.2;
+        }
+        
+        /* Styles pour modérateur (sans sidebar/header) */
+        .moderator-layout .app-header,
+        .moderator-layout .app-sidebar,
+        .moderator-layout .app-footer {
+            display: none;
+        }
+        
+        .moderator-layout .app-main {
+            margin-left: 0;
+        }
+        
+        .moderator-layout .app-content-header {
+            margin-top: 0;
+        }
+        
+        /* Styles existants conservés */
         .app-header.navbar {
             background-color: white !important;
             border-bottom: 1px solid var(--border-color);
@@ -108,23 +138,10 @@
             color: white;
         }
         
-        /* Sidebar simplifié */
         .app-sidebar {
             background-color: white !important;
             border-right: 1px solid var(--border-color);
             box-shadow: var(--shadow);
-        }
-        
-        .sidebar-brand {
-            background: white;
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-        
-        .brand-text {
-            color: var(--primary-color) !important;
-            font-weight: 600;
-            font-size: 1.2rem;
         }
         
         .nav-link.active {
@@ -136,19 +153,16 @@
             background-color: var(--accent-color);
         }
         
-        /* Badge simplifié */
         .navbar-badge {
             background-color: var(--primary-color) !important;
             color: white !important;
             font-weight: bold;
         }
         
-        /* User menu styling */
         .user-header {
             background-color: var(--primary-color) !important;
         }
         
-        /* Contenu principal */
         .app-content-header {
             background: white;
             border-bottom: 1px solid var(--border-color);
@@ -161,7 +175,6 @@
             margin: 0;
         }
         
-        /* Cards simplifiées */
         .card {
             border: 1px solid var(--border-color);
             border-radius: 0.5rem;
@@ -180,7 +193,6 @@
             font-weight: 600;
         }
         
-        /* Tables simplifiées */
         .table {
             border-radius: 0.5rem;
             overflow: hidden;
@@ -202,7 +214,6 @@
             vertical-align: middle;
         }
         
-        /* Boutons simplifiés */
         .btn-primary {
             background-color: var(--primary-color);
             border: none;
@@ -215,7 +226,6 @@
             background-color: #007a45;
         }
         
-        /* Footer simplifié */
         .app-footer {
             background: white;
             color: var(--text-light);
@@ -223,12 +233,10 @@
             margin-top: 2rem;
         }
         
-        /* Badges personnalisés */
         .badge.bg-primary {
             background-color: var(--primary-color) !important;
         }
         
-        /* Small Box Widgets simplifiés */
         .small-box {
             border-radius: 0.5rem;
             overflow: hidden;
@@ -264,7 +272,6 @@
             opacity: 0.4;
         }
         
-        /* Menu utilisateur amélioré */
         .user-menu .dropdown-toggle {
             display: flex;
             align-items: center;
@@ -277,7 +284,6 @@
             object-fit: cover;
         }
         
-        /* Responsive */
         @media (max-width: 768px) {
             .navbar-nav .nav-link {
                 padding: 0.5rem 0.75rem;
@@ -285,26 +291,31 @@
             }
             
             .brand-text {
-                font-size: 1rem;
+                font-size: 0.9rem;
             }
             
             .small-box .inner h3 {
                 font-size: 2rem;
             }
+            
+            .logo img {
+                max-height: 30px;
+            }
+            
+            .sidebar-brand {
+                padding: 0.5rem 0.75rem;
+            }
         }
     </style>
     @stack('styles')
   </head>
-  <!--end::Head-->
-  <!--begin::Body-->
-  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
-    <!--begin::App Wrapper-->
+
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary @if(Auth::user()->role_id == 2) moderator-layout @endif">
     <div class="app-wrapper">
-      <!--begin::Header-->
+      <!-- Header - Caché pour modérateur -->
+      @if(Auth::user()->role_id != 2)
       <nav class="app-header navbar navbar-expand bg-body">
-        <!--begin::Container-->
         <div class="container-fluid">
-          <!--begin::Start Navbar Links-->
           <ul class="navbar-nav">
             <li class="nav-item">
               <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
@@ -312,9 +323,6 @@
               </a>
             </li>
             
-            <!-- Tableau de Bord -->
-            
-            <!-- Menu Gestion -->
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
                 <i class="bi bi-gear-fill me-1"></i>Gestion
@@ -332,19 +340,14 @@
               </ul>
             </li>
           </ul>
-          <!--end::Start Navbar Links-->
           
-          <!--begin::End Navbar Links-->
           <ul class="navbar-nav ms-auto">
-            <!--begin::Navbar Search-->
             <li class="nav-item">
               <a class="nav-link" data-widget="navbar-search" href="#" role="button">
                 <i class="bi bi-search"></i>
               </a>
             </li>
-            <!--end::Navbar Search-->
             
-            <!--begin::Notifications Dropdown Menu-->
             <li class="nav-item dropdown">
               <a class="nav-link" data-bs-toggle="dropdown" href="#">
                 <i class="bi bi-bell-fill"></i>
@@ -366,18 +369,14 @@
                 <a href="#" class="dropdown-item dropdown-footer"> Voir toutes les notifications </a>
               </div>
             </li>
-            <!--end::Notifications Dropdown Menu-->
             
-            <!--begin::Fullscreen Toggle-->
             <li class="nav-item">
               <a class="nav-link" href="#" data-lte-toggle="fullscreen">
                 <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
                 <i data-lte-icon="minimize" class="bi bi-fullscreen-exit" style="display: none"></i>
               </a>
             </li>
-            <!--end::Fullscreen Toggle-->
             
-            <!--begin::User Menu Dropdown-->
             <li class="nav-item dropdown user-menu">
               <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
                 <img
@@ -388,7 +387,6 @@
                 <span class="d-none d-md-inline">{{ Auth::user()->prenom ?? 'Utilisateur' }} {{ Auth::user()->nom ?? '' }}</span>
               </a>
               <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                <!--begin::User Image-->
                 <li class="user-header text-bg-primary">
                   <img
                     src="{{ Auth::user()->photo ?? URL::asset('adminlte/img/default-user.png') }}"
@@ -400,8 +398,6 @@
                     <small>{{ Auth::user()->role->nom ?? 'Administrateur' }}</small>
                   </p>
                 </li>
-                <!--end::User Image-->
-                <!--begin::Menu Body-->
                 <li class="user-body">
                   <div class="row">
                     <div class="col-12 text-center">
@@ -409,8 +405,6 @@
                     </div>
                   </div>
                 </li>
-                <!--end::Menu Body-->
-                <!--begin::Menu Footer-->
                 <li class="user-footer">
                   <a href="{{ route('profile.edit') }}" class="btn btn-default btn-flat">Modifier le profil</a>
                   <form method="POST" action="{{ route('logout') }}" class="d-inline">
@@ -418,45 +412,27 @@
                     <button type="submit" class="btn btn-default btn-flat float-end">Déconnexion</button>
                   </form>
                 </li>
-                <!--end::Menu Footer-->
               </ul>
             </li>
-            <!--end::User Menu Dropdown-->
           </ul>
-          <!--end::End Navbar Links-->
         </div>
-        <!--end::Container-->
       </nav>
-      <!--end::Header-->
+      @endif
       
-      <!--begin::Sidebar-->
+      <!-- Sidebar - Caché pour modérateur -->
+      @if(Auth::user()->role_id != 2)
       <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="light">
-        <!--begin::Sidebar Brand-->
         <div class="sidebar-brand">
-          <!--begin::Brand Link-->
           <a href="{{ route('dashboard') }}" class="brand-link">
-            <!--begin::Brand Image-->
-            <a href="{{ route('dashboard-custom') }}" class="nav-link">
-            <i class="nav-icon bi bi-speedometer"></i>
-            <img
-              src="{{URL::asset('adminlte/img/logoculture (2).png')}}"
-              alt="AdminLTE Logo"
-              class="brand-image opacity-75 shadow"
-            />
-            </a>
-            <!--end::Brand Image-->
-            <!--begin::Brand Text-->
-            <span class="brand-text fw-light">Culture Béninoise</span>
-            <!--end::Brand Text-->
+            <div class="logo">
+              <img src="{{URL::asset('adminlte/img/logoculture__2_-removebg-preview.png')}}" alt="BéninCulture Logo">
+            </div>
+            <span class="brand-text">BéninCulture</span>
           </a>
-          <!--end::Brand Link-->
         </div>
-        <!--end::Sidebar Brand-->
         
-        <!--begin::Sidebar Wrapper-->
         <div class="sidebar-wrapper">
           <nav class="mt-2">
-            <!--begin::Sidebar Menu-->
             <ul
               class="nav sidebar-menu flex-column"
               data-lte-toggle="treeview"
@@ -551,48 +527,37 @@
                 </a>
               </li>
             </ul>
-            <!--end::Sidebar Menu-->
           </nav>
         </div>
-        <!--end::Sidebar Wrapper-->
       </aside>
-      <!--end::Sidebar-->
+      @endif
       
-      <!--begin::App Main-->
+      <!-- Main Content -->
       <main class="app-main">
-        <!--begin::App Content Header-->
         <div class="app-content-header">
-          <!--begin::Container-->
           <div class="container-fluid">
-            <!--begin::Row-->
             <div class="row mb-2">
               <div class="col-sm-6">
                 <h1>@yield('page_title', 'Tableau de Bord')</h1>
               </div>
               <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-end">
+                  @if(Auth::user()->role_id != 2)
                   <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Accueil</a></li>
+                  @endif
                   <li class="breadcrumb-item active">@yield('breadcrumb', 'Tableau de Bord')</li>
                 </ol>
               </div>
             </div>
-            <!--end::Row-->
           </div>
-          <!--end::Container-->
         </div>
-        <!--end::App Content Header-->
         
-        <!--begin::App Content-->
         <div class="app-content">
-          <!--begin::Container-->
           <div class="container-fluid">
-            <!-- DASHBOARD INCLUS ICI -->
-            @if(Request::is('/'))
-            <!-- Afficher le dashboard seulement sur la page d'accueil -->
+            @if(Request::is('/') && Auth::user()->role_id != 2)
+            <!-- Dashboard - Caché pour modérateur -->
             <div class="row">
-                <!--begin::Col-->
                 <div class="col-lg-3 col-6">
-                    <!--begin::Small Box Widget 1-->
                     <div class="small-box bg-primary text-white">
                       <div class="inner">
                         <h3>{{ $stats['total_contenus'] ?? 0 }}</h3>
@@ -605,12 +570,9 @@
                         Voir détails <i class="bi bi-link-45deg"></i>
                       </a>
                     </div>
-                    <!--end::Small Box Widget 1-->
                 </div>
-                <!--end::Col-->
                 
                 <div class="col-lg-3 col-6">
-                    <!--begin::Small Box Widget 2-->
                     <div class="small-box bg-success text-white">
                       <div class="inner">
                         <h3>{{ $stats['total_utilisateurs'] ?? 0 }}</h3>
@@ -623,12 +585,9 @@
                         Voir détails <i class="bi bi-link-45deg"></i>
                       </a>
                     </div>
-                    <!--end::Small Box Widget 2-->
                 </div>
-                <!--end::Col-->
                 
                 <div class="col-lg-3 col-6">
-                    <!--begin::Small Box Widget 3-->
                     <div class="small-box bg-warning text-dark">
                       <div class="inner">
                         <h3>{{ $stats['total_commentaires'] ?? 0 }}</h3>
@@ -642,12 +601,9 @@
                         Voir détails <i class="bi bi-link-45deg"></i>
                       </a>
                     </div>
-                    <!--end::Small Box Widget 3-->
                 </div>
-                <!--end::Col-->
                 
                 <div class="col-lg-3 col-6">
-                    <!--begin::Small Box Widget 4-->
                     <div class="small-box bg-danger text-white">
                       <div class="inner">
                         <h3>{{ $stats['total_medias'] ?? 0 }}</h3>
@@ -660,15 +616,10 @@
                         Voir détails <i class="bi bi-link-45deg"></i>
                       </a>
                     </div>
-                    <!--end::Small Box Widget 4-->
                 </div>
-                <!--end::Col-->
             </div>
-            <!--end::Row-->
 
-            <!--begin::Row-->
             <div class="row">
-                <!-- Start col -->
                 <div class="col-lg-7 connectedSortable">
                     <div class="card mb-4">
                         <div class="card-header">
@@ -679,9 +630,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- /.Start col -->
                 
-                <!-- Start col -->
                 <div class="col-lg-5 connectedSortable">
                     <div class="card border-primary mb-4">
                         <div class="card-header">
@@ -697,49 +646,34 @@
                             <div id="regions-chart" style="height: 250px"></div>
                         </div>
                     </div>
-                    
-                    <!-- Derniers commentaires -->
                 </div>
-                <!-- /.Start col -->
             </div>
-            <!--end::Row-->
             @else
-            <!-- Afficher le contenu normal pour les autres pages -->
             @yield('content')
             @endif
           </div>
-          <!--end::Container-->
         </div>
-        <!--end::App Content-->
       </main>
-      <!--end::App Main-->
       
-      <!--begin::Footer-->
+      <!-- Footer - Caché pour modérateur -->
+      @if(Auth::user()->role_id != 2)
       <footer class="app-footer">
-        <!--begin::To the end-->
         <div class="float-end d-none d-sm-inline">Plateforme Culture Béninoise</div>
-        <!--end::To the end-->
-        <!--begin::Copyright-->
         <strong>
           Copyright &copy; 2024-2025&nbsp;
           <a href="#" class="text-decoration-none">Culture Béninoise</a>.
         </strong>
         Tous droits réservés.
-        <!--end::Copyright-->
       </footer>
-      <!--end::Footer-->
+      @endif
     </div>
-    <!--end::App Wrapper-->
 
     <!-- Scripts -->
-    <!--begin::Third Party Plugin(OverlayScrollbars)-->
-
-   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-   <script src="{{ asset('adminlte/js/jquery.dataTables.min.js') }}"></script>
-   <script src="{{ asset('adminlte/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="{{ asset('adminlte/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('adminlte/js/dataTables.bootstrap5.min.js') }}"></script>
     
     <script>
-    // Activation automatique sur les tables avec la classe 'datatable'
     document.addEventListener('DOMContentLoaded', function() {
         $('.datatable').DataTable({
             language: {
@@ -755,29 +689,20 @@
       src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
       crossorigin="anonymous"
     ></script>
-    <!--end::Third Party Plugin(OverlayScrollbars)-->
-    <!--begin::Required Plugin(popperjs for Bootstrap 5)-->
     <script
       src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
       crossorigin="anonymous"
     ></script>
-    <!--end::Required Plugin(popperjs for Bootstrap 5)-->
-    <!--begin::Required Plugin(Bootstrap 5)-->
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
       crossorigin="anonymous"
     ></script>
-    <!--end::Required Plugin(Bootstrap 5)-->
-    <!--begin::Required Plugin(AdminLTE)-->
     <script src="{{URL::asset('adminlte/js/adminlte.js')}}"></script>
-    <!--end::Required Plugin(AdminLTE)-->
 
-    <!-- ApexCharts pour les graphiques du dashboard -->
-    @if(Request::is('/'))
+    @if(Request::is('/') && Auth::user()->role_id != 2)
     <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Graphique des contenus par type
         const contenusChartOptions = {
             series: [{
                 name: 'Nombre de contenus',
@@ -818,7 +743,6 @@
         );
         contenusChart.render();
 
-        // Graphique circulaire des régions
         const regionsChartOptions = {
             series: @json($stats['contenus_par_region'] ?? []),
             chart: {
@@ -853,5 +777,4 @@
     @endif
     @stack('scripts')
   </body>
-  <!--end::Body-->
 </html>

@@ -112,7 +112,14 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted">Aucun contenu trouvé</td>
+                            <!-- CORRECTION : 7 colonnes au lieu de colspan="7" -->
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td class="text-center text-muted">Aucun contenu trouvé</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -134,27 +141,22 @@ $(document).ready(function() {
         autoWidth: false,
         columnDefs: [
             {
-                targets: 6, // Colonne Actions (changé de 5 à 6 car ajout d'une colonne)
+                targets: 6, // Colonne Actions
                 orderable: false,
                 searchable: false,
                 width: '120px'
             },
             {
-                targets: 5, // Colonne Date (changé de 4 à 5)
+                targets: 5, // Colonne Date
                 type: 'date-euro'
             },
             {
-                targets: 0, // Colonne Type
-                searchable: true,
-                orderable: true
-            },
-            {
-                targets: 1, // Colonne Titre
+                targets: [0, 1, 2, 3, 4], // Colonnes Type, Titre, Auteur, Région, Statut
                 searchable: true,
                 orderable: true
             }
         ],
-        order: [[5, 'desc']], // Tri par date de création décroissante (changé de 4 à 5)
+        order: [[5, 'desc']], // Tri par date de création décroissante
         pageLength: 25,
         lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Tous"]]
     });
