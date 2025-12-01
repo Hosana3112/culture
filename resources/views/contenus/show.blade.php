@@ -167,10 +167,11 @@
                                                         <div class="col-md-3 text-end">
                                                             <div class="btn-group-vertical btn-group-sm">
                                                                 @if($media->mime_type && str_contains($media->mime_type, 'image/'))
-                                                                    <a href="{{ Storage::url($media->chemin) }}" 
-                                                                       class="btn btn-success mb-1" 
-                                                                       target="_blank">
-                                                                        <i class="fas fa-eye"></i> Voir
+                                                                   <a href="{{ route('medias.stream', $media->id) }}" 
+                                                                      class="btn btn-info" 
+                                                                      title="Aperçu" 
+                                                                      target="_blank">
+                                                                      <i class="bi bi-play-circle"></i>Voir
                                                                     </a>
                                                                 @endif
                                                                 <a href="{{ route('medias.download', $media->id) }}" 

@@ -10,15 +10,9 @@ Route::get('/', function () {
 });
 
 
-// Route pour la page d'accueil
-Route::get('/accueil', function () {
-    return view('accueil');
-})->name('accueil');
-
-
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified',])->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -34,3 +28,4 @@ Route::resource('medias', MediasController::class);
 
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';
+require __DIR__.'/front.php';

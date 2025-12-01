@@ -3,24 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $contenu->titre }} - BeninHeritage</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $contenu->titre }} - BéninCulture</title>
     
+    <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
-        /* --- VARIABLES & RESET --- */
+        /* --- VARIABLES GLOBALES --- */
         :root {
             --primary: #1a4d2e;
+            --primary-light: #2d6c47;
             --secondary: #d4a017;
+            --secondary-light: #e6b845;
             --accent: #e0542e;
+            --accent-light: #f06844;
             --light: #f9f7f2;
+            --lighter: #fffefc;
             --dark: #2c2c2c;
+            --gray: #666;
+            --gray-light: #e9ecef;
+            --gray-lighter: #f8f9fa;
+            --border: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --shadow-large: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --radius-large: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             --font-head: 'Playfair Display', serif;
             --font-body: 'Poppins', sans-serif;
         }
 
+        /* --- RESET & BASE STYLES --- */
         * {
             margin: 0;
             padding: 0;
@@ -32,33 +49,101 @@
             background-color: var(--light);
             color: var(--dark);
             line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { 
+            text-decoration: none; 
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        img, video {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease forwards;
         }
 
         /* --- NAVIGATION --- */
-        nav {
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.75rem 0;
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .nav-container {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.5rem 5%;
-            background: rgba(255, 255, 255, 0.98);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-            box-shadow: 0 2px 30px rgba(0,0,0,0.1);
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
-        }
-
-        nav.scrolled {
-            padding: 1rem 5%;
-            background: rgba(255, 255, 255, 0.98);
+            padding: 0 2rem;
         }
 
         .logo-container {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
         .logo-img {
@@ -66,33 +151,32 @@
             width: auto;
         }
 
-        .logo {
+        .logo-text {
             font-family: var(--font-head);
-            font-size: 2rem;
+            font-size: 1.8rem;
             color: var(--primary);
             font-weight: 900;
         }
 
-        .logo span { 
+        .logo-text span {
             color: var(--secondary);
         }
 
         .nav-links {
             display: flex;
-            gap: 2.5rem;
+            gap: 2rem;
             align-items: center;
         }
 
-        .nav-links a {
+        .nav-link {
+            color: var(--dark);
             font-weight: 500;
             font-size: 1rem;
-            color: var(--dark);
             position: relative;
             padding: 0.5rem 0;
-            text-decoration: none;
         }
 
-        .nav-links a::after {
+        .nav-link::after {
             content: '';
             position: absolute;
             bottom: 0;
@@ -100,33 +184,66 @@
             width: 0;
             height: 2px;
             background: var(--secondary);
-            transition: width 0.3s ease;
+            transition: var(--transition);
         }
 
-        .nav-links a:hover::after {
+        .nav-link:hover::after {
             width: 100%;
         }
 
-        .btn-cta {
-            padding: 0.8rem 2rem;
-            background: linear-gradient(135deg, var(--accent), #ff6b4a);
-            color: white !important;
+        /* --- BOUTONS --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
             border-radius: 50px;
             font-weight: 600;
-            box-shadow: 0 4px 15px rgba(224, 84, 46, 0.3);
-            transition: all 0.3s ease;
-            border: none;
+            font-size: 1rem;
+            transition: var(--transition);
+            text-align: center;
+            white-space: nowrap;
             cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
+            border: none;
         }
 
-        .btn-cta:hover { 
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            box-shadow: 0 4px 15px rgba(224, 84, 46, 0.3);
+        }
+
+        .btn-primary:hover {
             transform: translateY(-3px);
             box-shadow: 0 8px 25px rgba(224, 84, 46, 0.4);
         }
 
-        /* MENU UTILISATEUR */
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--dark);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--secondary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* --- MENU UTILISATEUR --- */
         .user-menu {
             position: relative;
         }
@@ -134,32 +251,39 @@
         .user-info {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
             cursor: pointer;
-            padding: 0.5rem;
+            padding: 0.5rem 0.75rem;
             border-radius: 25px;
-            transition: all 0.3s ease;
+            transition: var(--transition);
         }
 
         .user-info:hover {
-            background: rgba(0,0,0,0.05);
+            background: rgba(0, 0, 0, 0.05);
         }
 
-        .user-image-default {
+        .user-avatar {
             width: 40px;
             height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--accent);
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;
             color: white;
-            font-size: 1rem;
-            background: var(--accent);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .user-name {
             font-weight: 600;
             color: var(--primary);
+            font-size: 0.95rem;
         }
 
         .user-dropdown {
@@ -168,13 +292,13 @@
             right: 0;
             background: white;
             border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            padding: 1rem 0;
+            box-shadow: var(--shadow-large);
+            padding: 0.75rem 0;
             min-width: 200px;
             opacity: 0;
             visibility: hidden;
             transform: translateY(-10px);
-            transition: all 0.3s ease;
+            transition: var(--transition);
             z-index: 1001;
         }
 
@@ -185,74 +309,133 @@
         }
 
         .user-dropdown a {
-            display: block;
-            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
             color: var(--dark);
-            transition: all 0.3s ease;
-            text-decoration: none;
+            transition: var(--transition);
         }
 
         .user-dropdown a:hover {
-            background: var(--light);
+            background: rgba(26, 77, 46, 0.05);
             color: var(--primary);
         }
 
         .user-dropdown .divider {
             height: 1px;
-            background: #eee;
+            background: var(--gray-light);
             margin: 0.5rem 0;
         }
 
-        /* --- CONTENU PRINCIPAL --- */
-        .content-container {
-            max-width: 1200px;
-            margin: 8rem auto 2rem;
-            padding: 0 2rem;
+        .logout-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 1.5rem;
+            color: var(--dark);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: inherit;
         }
 
+        .logout-btn:hover {
+            background: rgba(220, 53, 69, 0.05);
+            color: #dc3545;
+        }
+
+        /* --- CONTENU PRINCIPAL --- */
+        .content-wrapper {
+            padding-top: 100px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f2eb 0%, #fefefe 100%);
+        }
+
+        .content-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- EN-TÊTE DU CONTENU --- */
         .content-header {
             text-align: center;
             margin-bottom: 3rem;
+            padding: 0 2rem;
         }
 
-        .content-header h1 {
+        .content-title {
             font-family: var(--font-head);
-            font-size: 3rem;
+            font-size: 3.5rem;
             color: var(--primary);
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
             line-height: 1.2;
+            position: relative;
+            display: inline-block;
+        }
+
+        .content-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            border-radius: 2px;
         }
 
         .content-meta {
             display: flex;
             justify-content: center;
-            gap: 2rem;
-            margin-bottom: 2rem;
             flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 2rem;
         }
 
         .meta-item {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            color: #666;
-            background: #f8f9fa;
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
+            background: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .meta-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .meta-item i {
+            color: var(--secondary);
+        }
+
+        .meta-item span {
+            font-weight: 500;
+            color: var(--gray);
         }
 
         /* --- GALLERIE MÉDIAS --- */
         .media-gallery {
             margin-bottom: 3rem;
+            background: white;
+            border-radius: var(--radius-large);
+            overflow: hidden;
+            box-shadow: var(--shadow);
         }
 
         .main-media {
             width: 100%;
             height: 500px;
-            border-radius: 20px;
-            overflow: hidden;
-            margin-bottom: 1rem;
             position: relative;
+            overflow: hidden;
         }
 
         .main-media img,
@@ -264,23 +447,30 @@
 
         .media-thumbnails {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             gap: 1rem;
+            padding: 1.5rem;
+            background: var(--gray-lighter);
         }
 
         .thumbnail {
             height: 80px;
-            border-radius: 10px;
+            border-radius: 8px;
             overflow: hidden;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: var(--transition);
             border: 3px solid transparent;
+            position: relative;
         }
 
-        .thumbnail:hover,
-        .thumbnail.active {
+        .thumbnail:hover {
             transform: scale(1.05);
             border-color: var(--secondary);
+        }
+
+        .thumbnail.active {
+            border-color: var(--secondary);
+            transform: scale(1.05);
         }
 
         .thumbnail img,
@@ -290,186 +480,275 @@
             object-fit: cover;
         }
 
+        .thumbnail-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .thumbnail:hover .thumbnail-overlay {
+            opacity: 1;
+        }
+
         /* --- CORPS DU CONTENU --- */
         .content-body {
             background: white;
+            border-radius: var(--radius-large);
             padding: 3rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
             margin-bottom: 3rem;
-        }
-
-        .content-body p {
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
+            box-shadow: var(--shadow);
             line-height: 1.8;
-            color: #555;
         }
 
-        .content-body h2,
-        .content-body h3 {
+        .content-text {
+            font-size: 1.1rem;
+            color: var(--dark);
+            white-space: pre-wrap;
+        }
+
+        .content-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .content-text h2,
+        .content-text h3 {
             font-family: var(--font-head);
             color: var(--primary);
             margin: 2rem 0 1rem;
         }
 
-        .content-body ul,
-        .content-body ol {
+        .content-text ul,
+        .content-text ol {
             margin: 1rem 0 1rem 2rem;
-            color: #555;
         }
 
-        .content-body li {
-            margin-bottom: 0.5rem;
+        /* --- ACTIONS DU CONTENU --- */
+        .content-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
         }
 
-        /* --- SYSTÈME DE NOTES --- */
+        /* --- SECTION NOTES --- */
         .rating-section {
             background: white;
-            padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-radius: var(--radius-large);
+            padding: 3rem;
             margin-bottom: 3rem;
+            box-shadow: var(--shadow);
             text-align: center;
+            position: relative;
+            overflow: hidden;
         }
 
-        .rating-section h3 {
+        .rating-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .section-title {
             font-family: var(--font-head);
             color: var(--primary);
-            margin-bottom: 1.5rem;
-            font-size: 1.8rem;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            border-radius: 2px;
         }
 
         .average-rating {
-            font-size: 3rem;
-            font-weight: bold;
+            font-size: 3.5rem;
+            font-weight: 900;
             color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 0.25rem;
             margin-bottom: 1rem;
         }
 
-        .stars {
-            display: flex;
-            justify-content: center;
-            gap: 0.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .star {
-            font-size: 2rem;
-            color: #ddd;
-            cursor: pointer;
-            transition: color 0.2s ease;
-        }
-
-        .star.active {
-            color: var(--secondary);
-        }
-
-        .star.hover {
-            color: var(--secondary);
-        }
-
-        .star:hover {
+        .rating-stars .star {
+            font-size: 1.8rem;
             color: var(--secondary);
         }
 
         .rating-count {
-            color: #666;
-            font-size: 0.9rem;
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
         }
 
         .user-rating {
             margin-top: 2rem;
             padding-top: 2rem;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--border);
         }
 
-        .user-rating h4 {
-            margin-bottom: 1rem;
-            color: var(--primary);
+        .user-rating-title {
             font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .user-stars {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-stars .star {
+            font-size: 2rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-stars .star:hover,
+        .user-stars .star.hover {
+            color: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        .user-stars .star.active {
+            color: var(--secondary);
+        }
+
+        .rating-message {
+            color: var(--gray);
+            font-size: 0.9rem;
+            min-height: 1.5em;
         }
 
         /* --- SECTION COMMENTAIRES --- */
         .comments-section {
             background: white;
+            border-radius: var(--radius-large);
             padding: 3rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            box-shadow: var(--shadow);
         }
 
-        .comments-section h3 {
-            font-family: var(--font-head);
-            color: var(--primary);
+        .comments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 2rem;
-            font-size: 2rem;
         }
 
-        .comment-form {
-            background: #f8f9fa;
+        .comments-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* --- FORMULAIRE COMMENTAIRE --- */
+        .comment-form-card {
+            background: var(--gray-lighter);
+            border-radius: var(--radius);
             padding: 2rem;
-            border-radius: 15px;
             margin-bottom: 3rem;
         }
 
-        .comment-form h4 {
-            margin-bottom: 1rem;
-            color: var(--primary);
+        .comment-form-title {
             font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comment-form-title i {
+            color: var(--secondary);
         }
 
         .form-group {
             margin-bottom: 1.5rem;
         }
 
-        .form-group label {
+        .form-label {
             display: block;
             margin-bottom: 0.5rem;
             font-weight: 600;
             color: var(--dark);
         }
 
-        .form-group textarea {
+        .form-control {
             width: 100%;
             padding: 1rem;
-            border: 2px solid #e9ecef;
-            border-radius: 10px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
             font-family: var(--font-body);
             font-size: 1rem;
-            transition: border-color 0.3s ease;
+            background: white;
+            transition: var(--transition);
             resize: vertical;
             min-height: 120px;
         }
 
-        .form-group textarea:focus {
+        .form-control:focus {
             outline: none;
             border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.1);
         }
 
-        .btn-submit {
-            background: linear-gradient(135deg, var(--accent), #ff6b4a);
-            color: white;
-            border: none;
-            padding: 1rem 2rem;
-            border-radius: 50px;
+        .char-count {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .submit-comment {
+            width: 100%;
+            padding: 1rem;
+            border-radius: var(--radius);
             font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
+            font-size: 1rem;
         }
 
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(224, 84, 46, 0.3);
-        }
-
-        .btn-submit:disabled {
-            background: #ccc;
+        .submit-comment:disabled {
+            opacity: 0.6;
             cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+            transform: none !important;
         }
 
         /* --- LISTE DES COMMENTAIRES --- */
@@ -479,40 +758,79 @@
             padding-right: 1rem;
         }
 
+        .comments-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .comments-list::-webkit-scrollbar-track {
+            background: var(--gray-lighter);
+            border-radius: 3px;
+        }
+
+        .comments-list::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 3px;
+        }
+
         .comment-item {
+            background: white;
+            border-radius: var(--radius);
             padding: 2rem;
-            border-bottom: 1px solid #eee;
-            background: #f8f9fa;
-            border-radius: 15px;
             margin-bottom: 1.5rem;
-            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            transition: var(--transition);
         }
 
         .comment-item:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .comment-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--secondary);
         }
 
         .comment-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 1rem;
+        }
+
+        .comment-author-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .comment-author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
         }
 
         .comment-author {
             font-weight: 600;
             color: var(--primary);
-            font-size: 1.1rem;
+        }
+
+        .comment-author-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
         }
 
         .comment-date {
-            color: #666;
+            color: var(--gray);
             font-size: 0.9rem;
         }
 
@@ -522,467 +840,570 @@
         }
 
         .comment-rating .star {
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: var(--secondary);
         }
 
         .comment-text {
-            color: #555;
-            line-height: 1.6;
+            color: var(--dark);
+            line-height: 1.7;
             font-size: 1rem;
+            white-space: pre-wrap;
         }
 
-        /* --- MESSAGES D'ALERTE --- */
+        /* --- ÉTAT VIDE --- */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h4 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- ALERTES --- */
         .alert {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
             padding: 1rem 2rem;
             border-radius: 10px;
-            margin-bottom: 2rem;
             font-weight: 500;
             border-left: 4px solid;
+            max-width: 600px;
+            width: 90%;
+            z-index: 9999;
+            animation: fadeInUp 0.5s ease;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
         }
 
         .alert-success {
-            background: #d4edda;
-            color: #155724;
+            background: rgba(40, 167, 69, 0.95);
+            color: white;
             border-left-color: #28a745;
         }
 
         .alert-error {
-            background: #f8d7da;
-            color: #721c24;
+            background: rgba(220, 53, 69, 0.95);
+            color: white;
             border-left-color: #dc3545;
         }
 
         .alert-info {
-            background: #d1ecf1;
-            color: #0c5460;
+            background: rgba(23, 162, 184, 0.95);
+            color: white;
             border-left-color: #17a2b8;
         }
 
-        /* --- ACTIONS DU CONTENU --- */
-        .content-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            margin-top: 2rem;
-            padding-top: 2rem;
-            border-top: 1px solid #eee;
-            flex-wrap: wrap;
+        /* --- LOADER --- */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
         }
 
-        .action-btn {
-            padding: 0.8rem 1.5rem;
-            border: 2px solid var(--primary);
-            border-radius: 25px;
-            background: transparent;
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-        }
-
-        .action-btn:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        .action-btn.delete {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .action-btn.delete:hover {
-            background: var(--accent);
-            color: white;
-        }
-
-        /* --- BADGE AUTEUR --- */
-        .author-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: linear-gradient(135deg, var(--secondary), var(--accent));
-            color: white;
-            padding: 0.3rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-left: 0.5rem;
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
         /* --- RESPONSIVE --- */
-        @media (max-width: 768px) {
-            .content-container {
-                margin-top: 6rem;
-                padding: 0 1rem;
+        @media (max-width: 1024px) {
+            .content-title {
+                font-size: 3rem;
             }
+            
+            .main-media {
+                height: 400px;
+            }
+        }
 
-            .content-header h1 {
-                font-size: 2.2rem;
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding-top: 80px;
+            }
+            
+            .content-title {
+                font-size: 2.5rem;
+            }
+            
+            .content-meta {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
             }
             
             .main-media {
                 height: 300px;
             }
             
-            .content-body {
-                padding: 2rem;
+            .media-thumbnails {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
             }
             
+            .content-body,
+            .rating-section,
             .comments-section {
                 padding: 2rem;
             }
             
-            .content-meta {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .nav-links {
-                gap: 1.5rem;
-            }
-
-            .user-name {
-                display: none;
-            }
-
             .content-actions {
                 flex-direction: column;
                 align-items: center;
             }
-
-            .action-btn {
+            
+            .btn {
                 width: 100%;
-                justify-content: center;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .content-header h1 {
-                font-size: 1.8rem;
+                max-width: 300px;
             }
             
             .nav-links {
                 display: none;
             }
-
-            .media-thumbnails {
-                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            
+            .user-name {
+                display: none;
             }
+        }
 
+        @media (max-width: 480px) {
+            .content-title {
+                font-size: 2rem;
+            }
+            
+            .main-media {
+                height: 250px;
+            }
+            
+            .media-thumbnails {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+            
             .thumbnail {
                 height: 60px;
+            }
+            
+            .content-body,
+            .rating-section,
+            .comments-section {
+                padding: 1.5rem;
+            }
+            
+            .average-rating {
+                font-size: 2.5rem;
+            }
+            
+            .rating-stars .star {
+                font-size: 1.5rem;
+            }
+            
+            .user-stars .star {
+                font-size: 1.8rem;
+            }
+            
+            .comment-item {
+                padding: 1.5rem;
+            }
+            
+            .alert {
+                width: 95%;
+                padding: 1rem;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- MENU HORIZONTAL COMPLET -->
-    <nav id="navbar">
-        <div class="logo-container">
-            <img src="{{ asset('adminlte/img/logoculture__2_-removebg-preview.png') }}" alt="BeninHeritage Logo" class="logo-img">
-            <a href="{{ url('/') }}" class="logo">Benin<span>Heritage</span></a>
-        </div>
-        <div class="nav-links">
-            <a href="{{ url('/#gastronomie') }}">Gastronomie</a>
-            <a href="{{ url('/#contes') }}">Contes & Légendes</a>
-            <a href="{{ url('/#regions') }}">Régions</a>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo-container">
+                <img src="{{ URL::asset('adminlte/img/logoculture__2_-removebg-preview.png') }}" 
+                     alt="BéninCulture" 
+                     class="logo-img">
+                <span class="logo-text">Bénin<span>Culture</span></span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="{{ route('front.accueil') }}#gastronomie" class="nav-link">Gastronomie</a>
+                <a href="{{ route('front.accueil') }}#contes" class="nav-link">Contes & Légendes</a>
+                <a href="{{ route('front.accueil') }}#regions" class="nav-link">Régions</a>
+                
+                @auth
+                    <a href="{{ route('front.create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Créer un contenu
+                    </a>
+                @endauth
+            </div>
+            
+            <!-- Menu utilisateur -->
             @auth
-                <a href="{{ route('contenus.create') }}" class="btn-cta">
-                    <i class="fas fa-plus"></i> Créer un contenu
+                <div class="user-menu">
+                    <div class="user-info">
+                        @php
+                            $user = Auth::user();
+                            $sexe = strtolower($user->sexe ?? '');
+                            $avatarIcon = $sexe === 'femme' ? 'bi-person-fill' : 'bi-person';
+                            $hasPhoto = !empty($user->photo);
+                            $initials = strtoupper(substr($user->prenom ?? 'U', 0, 1) . substr($user->nom ?? 'U', 0, 1));
+                        @endphp
+
+                        <div class="user-avatar">
+                            @if($hasPhoto)
+                                <img src="{{ Storage::url($user->photo) }}" alt="Photo de profil">
+                            @else
+                                <span>{{ $initials }}</span>
+                            @endif
+                        </div>
+                        <span class="user-name">{{ $user->prenom ?? 'Utilisateur' }}</span>
+                    </div>
+                    
+                    <div class="user-dropdown">
+                        <a href="{{ route('profile.edit') }}">
+                            <i class="bi bi-person"></i>
+                            <span>Mon profil</span>
+                        </a>
+                        <a href="{{ route('front.create') }}">
+                            <i class="bi bi-plus-circle"></i>
+                            <span>Créer un contenu</span>
+                        </a>
+                        <div class="divider"></div>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="logout-btn">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Déconnexion</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('login') }}" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Se connecter
                 </a>
             @endauth
         </div>
-        
-        <!-- Menu utilisateur -->
-        @auth
-            <div class="user-menu">
-                <div class="user-info">
-                    @php
-                        $user = Auth::user();
-                        $sexe = strtolower($user->sexe ?? '');
-                        
-                        if ($sexe === 'homme') {
-                            $avatarIcon = 'bi-person';
-                        } elseif ($sexe === 'femme') {
-                            $avatarIcon = 'bi-person-fill';
-                        } else {
-                            $avatarIcon = 'bi-person';
-                        }
-                        
-                        $hasPhoto = false;
-                        $photoUrl = null;
-                        
-                        if ($user->photo && file_exists(storage_path('app/public/' . $user->photo))) {
-                            $hasPhoto = true;
-                            $photoUrl = asset('storage/' . $user->photo);
-                        }
-                    @endphp
-
-                    @if($hasPhoto)
-                        <img src="{{ $photoUrl }}" class="user-image rounded-circle shadow" alt="Photo de profil" style="width: 40px; height: 40px; object-fit: cover;">
-                    @else
-                        <div class="user-image-default">
-                            <i class="{{ $avatarIcon }}"></i>
-                        </div>
-                    @endif
-                    <span class="user-name">{{ $user->prenom ?? 'Utilisateur' }}</span>
-                </div>
-                <div class="user-dropdown">
-                    <a href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Modifier le profil</a>
-                    <a href="{{ route('contenus.create') }}"><i class="bi bi-plus-circle me-2"></i>Créer un contenu</a>
-                    <div class="divider"></div>
-                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                        @csrf
-                        <button type="submit" style="background: none; border: none; width: 100%; text-align: left; padding: 0.8rem 1.5rem; color: var(--dark); cursor: pointer; transition: all 0.3s ease;">
-                            <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @else
-            <a href="/login" class="btn-cta">Explorer</a>
-        @endauth
     </nav>
 
-    <!-- CONTENU PRINCIPAL -->
-    <div class="content-container">
-        
-        <!-- Messages de session -->
-        @if(session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-error">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        <!-- En-tête du contenu -->
-        <div class="content-header">
-            <h1 id="content-title">{{ $contenu->titre }}</h1>
-            <div class="content-meta">
-                <div class="meta-item">
-                    <i class="fas fa-tag"></i>
-                    <span id="content-category">{{ $contenu->type->nom ?? 'Non catégorisé' }}</span>
-                </div>
-                <div class="meta-item">
-                    <i class="fas fa-clock"></i>
-                    <span id="content-duration">{{ $contenu->duree_lecture ?? 'Lecture' }}</span>
-                </div>
-                <div class="meta-item">
-                    <i class="fas fa-user"></i>
-                    <span id="content-author">
-                        {{ $contenu->user->prenom ?? 'Auteur' }}
-                        @if(Auth::check() && Auth::id() === $contenu->user_id)
-                            <span class="author-badge">
-                                <i class="fas fa-crown"></i> Vous
-                            </span>
-                        @endif
-                    </span>
-                </div>
-                <div class="meta-item">
-                    <i class="fas fa-calendar"></i>
-                    <span id="content-date">{{ $contenu->created_at->format('d/m/Y') }}</span>
-                </div>
-            </div>
+    <!-- Messages de session -->
+    @if(session('success'))
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
         </div>
+    @endif
 
-        <!-- Gallerie des médias -->
-        @if($contenu->media && $contenu->media->isNotEmpty())
-        <div class="media-gallery">
-            <div class="main-media" id="main-media">
+    @if(session('error'))
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+        </div>
+    @endif
+
+    <!-- Contenu principal -->
+    <div class="content-wrapper">
+        <div class="container content-container">
+            
+            <!-- En-tête du contenu -->
+            <div class="content-header fade-in">
+                <h1 class="content-title">{{ $contenu->titre }}</h1>
+                
+                <div class="content-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-tag"></i>
+                        <span>{{ $contenu->typecontenue->nom ?? 'Non catégorisé' }}</span>
+                    </div>
+                    
+                    @if($contenu->duree_lecture)
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ $contenu->duree_lecture }}</span>
+                    </div>
+                    @endif
+                    
+                    <div class="meta-item">
+                        <i class="fas fa-user"></i>
+                        <span>{{ $contenu->utilisateur->prenom ?? 'Auteur' }}</span>
+                        @auth
+                            @if(Auth::id() === $contenu->user_id)
+                                <span style="background: var(--secondary); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; margin-left: 0.5rem;">
+                                    <i class="fas fa-crown"></i> Vous
+                                </span>
+                            @endif
+                        @endauth
+                    </div>
+                    
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ $contenu->created_at->format('d/m/Y') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallerie des médias -->
+            @if($contenu->media->isNotEmpty())
+            <div class="media-gallery fade-in">
                 @php
                     $firstMedia = $contenu->media->first();
+                    function estImage($media) {
+                        if (!$media || !isset($media->chemin)) return false;
+                        $chemin = $media->chemin;
+                        $extension = strtolower(pathinfo($chemin, PATHINFO_EXTENSION));
+                        $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg'];
+                        return in_array($extension, $imageExtensions);
+                    }
+                    $isImage = estImage($firstMedia);
                 @endphp
-                @if($firstMedia->estImage())
-                    <img src="{{ asset('storage/' . $firstMedia->chemin) }}" alt="{{ $contenu->titre }}" id="main-media-display">
-                @else
-                    <video controls id="main-media-display">
-                        <source src="{{ asset('storage/' . $firstMedia->chemin) }}" type="{{ $firstMedia->type_fichier }}">
-                        Votre navigateur ne supporte pas la lecture vidéo.
-                    </video>
-                @endif
-            </div>
-
-            @if($contenu->media->count() > 1)
-            <div class="media-thumbnails">
-                @foreach($contenu->media as $index => $media)
-                <div class="thumbnail {{ $index === 0 ? 'active' : '' }}" onclick="changeMainMedia('{{ asset('storage/' . $media->chemin) }}', '{{ $media->estImage() ? 'image' : 'video' }}', this)">
-                    @if($media->estImage())
-                        <img src="{{ asset('storage/' . $media->chemin) }}" alt="Thumbnail {{ $index + 1 }}">
+                
+                <div class="main-media" id="main-media">
+                    @if($isImage)
+                        <img src="{{ Storage::url($firstMedia->chemin) }}" 
+                             alt="{{ $contenu->titre }}" 
+                             id="main-media-display"
+                             loading="lazy">
                     @else
-                        <video>
-                            <source src="{{ asset('storage/' . $media->chemin) }}" type="{{ $media->type_fichier }}">
+                        <video controls id="main-media-display" preload="metadata">
+                            <source src="{{ Storage::url($firstMedia->chemin) }}" type="video/mp4">
+                            Votre navigateur ne supporte pas la lecture vidéo.
                         </video>
                     @endif
                 </div>
-                @endforeach
+
+                @if($contenu->media->count() > 1)
+                <div class="media-thumbnails">
+                    @foreach($contenu->media as $index => $media)
+                    @php $isThumbImage = estImage($media); @endphp
+                    <div class="thumbnail {{ $index === 0 ? 'active' : '' }}" 
+                         onclick="changeMainMedia('{{ Storage::url($media->chemin) }}', '{{ $isThumbImage ? 'image' : 'video' }}', this)"
+                         data-index="{{ $index }}">
+                        @if($isThumbImage)
+                            <img src="{{ Storage::url($media->chemin) }}" 
+                                 alt="Thumbnail {{ $index + 1 }}" 
+                                 loading="lazy">
+                        @else
+                            <video muted playsinline>
+                                <source src="{{ Storage::url($media->chemin) }}" type="video/mp4">
+                            </video>
+                        @endif
+                        <div class="thumbnail-overlay">
+                            <i class="fas fa-search-plus" style="color: white;"></i>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+                @endif
             </div>
             @endif
-        </div>
-        @endif
 
-        <!-- Corps du contenu -->
-        <div class="content-body">
-            <div id="content-description">
-                {!! nl2br(e($contenu->description)) !!}
+            <!-- Corps du contenu -->
+            <div class="content-body fade-in">
+                <div class="content-text">
+                    {!! nl2br(e($contenu->texte)) !!}
+                </div>
+
+                <!-- Actions -->
+                <div class="content-actions">
+                    <a href="{{ route('front.accueil') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour à l'accueil
+                    </a>
+
+                    @auth
+                        @if(Auth::id() === $contenu->user_id)
+                            <a href="{{ route('contenus.edit', $contenu) }}" class="btn btn-outline">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                            
+                            <form action="{{ route('contenus.destroy', $contenu) }}" method="POST" style="display: inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline" 
+                                        onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce contenu ?')">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        @endif
+                    @endauth
+
+                    <button class="btn btn-outline" onclick="shareContent()">
+                        <i class="fas fa-share"></i> Partager
+                    </button>
+                </div>
             </div>
 
-            <!-- Actions du contenu - SEULEMENT POUR L'AUTEUR -->
-            <div class="content-actions">
-                <!-- Bouton Retour - TOUJOURS VISIBLE -->
-                <a href="{{ url('/') }}" class="action-btn">
-                    <i class="fas fa-arrow-left"></i> Retour à l'accueil
-                </a>
-
-                <!-- Boutons Modifier et Supprimer - UNIQUEMENT POUR L'AUTEUR -->
-                @auth
-                    @if(Auth::id() === $contenu->user_id)
-                        <a href="{{ route('contenus.edit', $contenu->id) }}" class="action-btn">
-                            <i class="fas fa-edit"></i> Modifier le contenu
-                        </a>
-                        
-                        <form action="{{ route('contenus.destroy', $contenu->id) }}" method="POST" style="display: inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="action-btn delete" 
-                                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce contenu ? Cette action est irréversible.')">
-                                <i class="fas fa-trash"></i> Supprimer
-                            </button>
-                        </form>
-                    @endif
-                @endauth
-
-                <!-- Bouton Partager - TOUJOURS VISIBLE -->
-                <button class="action-btn" onclick="shareContent()">
-                    <i class="fas fa-share"></i> Partager
-                </button>
-            </div>
-        </div>
-
-        <!-- SYSTÈME DE NOTES -->
-        <div class="rating-section">
-            <h3>Notes et Appréciations</h3>
-            <div class="average-rating" id="average-rating">{{ number_format($noteMoyenne, 1) }}</div>
-            <div class="stars" id="average-stars">
-                @for($i = 1; $i <= 5; $i++)
-                    @if($i <= floor($noteMoyenne))
-                        <i class="fas fa-star star active"></i>
-                    @elseif($i - 0.5 <= $noteMoyenne)
-                        <i class="fas fa-star-half-alt star active"></i>
-                    @else
-                        <i class="far fa-star star"></i>
-                    @endif
-                @endfor
-            </div>
-            <div class="rating-count" id="rating-count">Basé sur {{ $nombreNotes }} évaluation(s)</div>
-
-            @auth
-            <div class="user-rating">
-                <h4>Donnez votre avis</h4>
-                <div class="stars" id="user-rating-stars">
+            <!-- Section Notes -->
+            <div class="rating-section fade-in">
+                <h3 class="section-title">Notes et Appréciations</h3>
+                
+                <div class="average-rating">{{ isset($noteMoyenne) ? number_format($noteMoyenne, 1) : '0.0' }}</div>
+                
+                <div class="rating-stars">
+                    @php $noteMoyenne = $noteMoyenne ?? 0; @endphp
                     @for($i = 1; $i <= 5; $i++)
-                        <i class="far fa-star star" data-rating="{{ $i }}"></i>
+                        @if($i <= floor($noteMoyenne))
+                            <i class="fas fa-star star"></i>
+                        @elseif($i - 0.5 <= $noteMoyenne)
+                            <i class="fas fa-star-half-alt star"></i>
+                        @else
+                            <i class="far fa-star star"></i>
+                        @endif
                     @endfor
                 </div>
+                
+                <div class="rating-count">
+                    @php $nombreNotes = $nombreNotes ?? 0; @endphp
+                    Basé sur {{ $nombreNotes }} évaluation{{ $nombreNotes > 1 ? 's' : '' }}
+                </div>
+
+                @auth
+                <div class="user-rating">
+                    <h4 class="user-rating-title">Donnez votre avis</h4>
+                    <div class="user-stars" id="user-rating-stars">
+                        @for($i = 1; $i <= 5; $i++)
+                            <i class="far fa-star star" data-rating="{{ $i }}"></i>
+                        @endfor
+                    </div>
+                    <div id="rating-message" class="rating-message"></div>
+                </div>
+                @endauth
             </div>
-            @endauth
-        </div>
 
-        <!-- SECTION COMMENTAIRES -->
-        <div class="comments-section">
-            <h3>Commentaires ({{ $commentaires->count() }})</h3>
+            <!-- Section Commentaires -->
+            <div class="comments-section fade-in">
+                <div class="comments-header">
+                    <h3 class="section-title">Commentaires</h3>
+                    <span class="comments-count" id="comments-count">
+                        @php $commentaires = $commentaires ?? collect(); @endphp
+                        {{ $commentaires->count() }}
+                    </span>
+                </div>
 
-            @auth
-            <!-- Formulaire d'ajout de commentaire -->
-            <div class="comment-form">
-                <h4>Ajouter un commentaire</h4>
-                <form id="comment-form" action="{{ route('commentaires.store') }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="contenu_id" value="{{ $contenu->id }}">
-                    <input type="hidden" name="note" id="user-note" value="0">
+                @auth
+                <!-- Formulaire de commentaire -->
+                <div class="comment-form-card">
+                    <h4 class="comment-form-title">
+                        <i class="fas fa-comment-dots"></i>
+                        Ajouter un commentaire
+                    </h4>
                     
-                    <div class="form-group">
-                        <label for="user-comment">Votre commentaire *</label>
-                        <textarea id="user-comment" name="commentaire" required 
-                                  placeholder="Partagez votre avis sur ce contenu..."></textarea>
-                    </div>
-                    <button type="submit" class="btn-submit" id="submit-comment">
-                        <i class="fas fa-paper-plane"></i> Publier le commentaire
-                    </button>
-                </form>
-            </div>
-            @else
-            <div class="alert alert-info">
-                <a href="/login" style="color: var(--primary); font-weight: 600;">Connectez-vous</a> pour ajouter un commentaire et noter ce contenu.
-            </div>
-            @endauth
-
-            <!-- Liste des commentaires -->
-            <div class="comments-list" id="comments-list">
-                @forelse($commentaires as $commentaire)
-                <div class="comment-item">
-                    <div class="comment-header">
-                        <div>
-                            <div class="comment-author">
-                                {{ $commentaire->user->prenom ?? 'Utilisateur' }}
-                                @if($commentaire->user_id === $contenu->user_id)
-                                    <span class="author-badge" style="background: var(--primary); font-size: 0.8rem; padding: 0.2rem 0.6rem;">
-                                        <i class="fas fa-crown"></i> Auteur
-                                    </span>
-                                @endif
+                    <form id="comment-form" action="{{ route('commentaires.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="contenu_id" value="{{ $contenu->id }}">
+                        <input type="hidden" name="note" id="user-note" value="0">
+                        
+                        <div class="form-group">
+                            <textarea class="form-control" 
+                                      id="user-comment" 
+                                      name="commentaire" 
+                                      required 
+                                      placeholder="Partagez votre avis sur ce contenu..."
+                                      minlength="10"
+                                      maxlength="1000"></textarea>
+                            <div class="char-count">
+                                <span>Minimum 10 caractères</span>
+                                <span><span id="char-count">0</span>/1000</span>
                             </div>
-                            <div class="comment-date">{{ $commentaire->created_at->format('d F Y à H:i') }}</div>
                         </div>
-                        <div class="comment-rating">
-                            @for($i = 1; $i <= 5; $i++)
-                                @if($i <= $commentaire->note)
-                                    <i class="fas fa-star star"></i>
-                                @else
-                                    <i class="far fa-star star"></i>
-                                @endif
-                            @endfor
+                        
+                        <button type="submit" class="btn btn-primary submit-comment" id="submit-comment" disabled>
+                            <i class="fas fa-paper-plane"></i> 
+                            <span id="submit-text">Publier le commentaire</span>
+                        </button>
+                    </form>
+                </div>
+                @else
+                <!-- Message de connexion -->
+                <div class="empty-state">
+                    <i class="fas fa-comment-slash"></i>
+                    <h4>Connectez-vous pour commenter</h4>
+                    <p>Participez à la discussion en vous connectant à votre compte.</p>
+                    <a href="{{ route('login') }}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </a>
+                </div>
+                @endauth
+
+                <!-- Liste des commentaires -->
+                <div class="comments-list" id="comments-list">
+                    @forelse($commentaires as $commentaire)
+                    <div class="comment-item fade-in">
+                        <div class="comment-header">
+                            <div class="comment-author-info">
+                                <div class="comment-author-avatar">
+                                    {{ substr($commentaire->user->prenom ?? 'U', 0, 1) }}
+                                </div>
+                                <div>
+                                    <div class="comment-author">
+                                        {{ $commentaire->user->prenom ?? 'Utilisateur' }}
+                                        @if($commentaire->user_id === $contenu->user_id)
+                                            <span class="comment-author-badge">
+                                                <i class="fas fa-crown"></i> Auteur
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="comment-date">
+                                        {{ $commentaire->created_at->format('d/m/Y à H:i') }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="comment-rating">
+                                @for($i = 1; $i <= 5; $i++)
+                                    @if($i <= ($commentaire->note ?? 0))
+                                        <i class="fas fa-star star"></i>
+                                    @else
+                                        <i class="far fa-star star"></i>
+                                    @endif
+                                @endfor
+                            </div>
+                        </div>
+                        
+                        <div class="comment-text">
+                            {{ $commentaire->commentaire ?? '' }}
                         </div>
                     </div>
-                    <div class="comment-text">
-                        {{ $commentaire->commentaire }}
+                    @empty
+                    <div class="empty-state">
+                        <i class="fas fa-comments"></i>
+                        <h4>Aucun commentaire</h4>
+                        <p>Soyez le premier à commenter ce contenu !</p>
                     </div>
+                    @endforelse
                 </div>
-                @empty
-                <div class="comment-item">
-                    <div class="comment-text" style="text-align: center; color: #666; font-style: italic;">
-                        Aucun commentaire pour le moment. Soyez le premier à commenter !
-                    </div>
-                </div>
-                @endforelse
             </div>
         </div>
     </div>
 
     <script>
-        // Effet de scroll sur la navigation
+        // Token CSRF
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        
+        // Effet de scroll sur la navbar
         window.addEventListener('scroll', function() {
             const navbar = document.getElementById('navbar');
-            if (window.scrollY > 100) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
         });
 
         // Changement de média principal
         function changeMainMedia(mediaUrl, mediaType, element) {
-            const mainMedia = document.getElementById('main-media-display');
             const mainMediaContainer = document.getElementById('main-media');
             
             // Mettre à jour les thumbnails actifs
@@ -991,24 +1412,46 @@
             });
             element.classList.add('active');
             
+            // Créer un nouveau média
+            const newMedia = document.createElement(mediaType === 'image' ? 'img' : 'video');
             if (mediaType === 'image') {
-                mainMediaContainer.innerHTML = `<img src="${mediaUrl}" alt="Media principal" id="main-media-display">`;
+                newMedia.src = mediaUrl;
+                newMedia.alt = "Media principal";
+                newMedia.loading = "lazy";
             } else {
-                mainMediaContainer.innerHTML = `
-                    <video controls id="main-media-display">
-                        <source src="${mediaUrl}" type="video/mp4">
-                        Votre navigateur ne supporte pas la lecture vidéo.
-                    </video>
-                `;
+                newMedia.controls = true;
+                newMedia.innerHTML = `<source src="${mediaUrl}" type="video/mp4">`;
+            }
+            newMedia.id = 'main-media-display';
+            newMedia.style.opacity = '0';
+            newMedia.style.transition = 'opacity 0.3s ease';
+            
+            // Animation de transition
+            const currentMedia = document.getElementById('main-media-display');
+            if (currentMedia) {
+                currentMedia.style.opacity = '0';
+                setTimeout(() => {
+                    mainMediaContainer.innerHTML = '';
+                    mainMediaContainer.appendChild(newMedia);
+                    setTimeout(() => {
+                        newMedia.style.opacity = '1';
+                    }, 50);
+                }, 300);
+            } else {
+                mainMediaContainer.appendChild(newMedia);
+                setTimeout(() => {
+                    newMedia.style.opacity = '1';
+                }, 50);
             }
         }
 
-        // Gestion de la notation utilisateur
+        // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
+            // Étoiles de notation
             const userStars = document.querySelectorAll('#user-rating-stars .star');
             const userNoteInput = document.getElementById('user-note');
             let userRating = 0;
-
+            
             if (userStars.length > 0) {
                 userStars.forEach(star => {
                     star.addEventListener('click', function() {
@@ -1016,238 +1459,328 @@
                         userRating = rating;
                         userNoteInput.value = rating;
                         
+                        // Mettre à jour l'affichage
                         userStars.forEach((s, index) => {
-                            if (index < rating) {
-                                s.classList.remove('far');
-                                s.classList.add('fas');
-                            } else {
-                                s.classList.remove('fas');
-                                s.classList.add('far');
-                            }
+                            s.classList.toggle('fas', index < rating);
+                            s.classList.toggle('far', index >= rating);
+                            s.classList.toggle('active', index < rating);
                         });
+                        
+                        // Message
+                        const messages = ['Mauvais', 'Passable', 'Bon', 'Très bon', 'Excellent'];
+                        const messageEl = document.getElementById('rating-message');
+                        if (messageEl) {
+                            messageEl.textContent = messages[rating - 1];
+                        }
+                        
+                        // Activer le bouton de commentaire
+                        const commentText = document.getElementById('user-comment');
+                        const submitBtn = document.getElementById('submit-comment');
+                        if (commentText && submitBtn) {
+                            submitBtn.disabled = commentText.value.length < 10;
+                        }
                     });
-
+                    
                     star.addEventListener('mouseover', function() {
                         const rating = parseInt(this.getAttribute('data-rating'));
                         userStars.forEach((s, index) => {
-                            if (index < rating) {
-                                s.classList.add('hover');
-                            } else {
-                                s.classList.remove('hover');
-                            }
+                            s.classList.toggle('hover', index < rating);
                         });
                     });
-
+                    
                     star.addEventListener('mouseout', function() {
-                        userStars.forEach((s, index) => {
-                            s.classList.remove('hover');
-                            if (index < userRating) {
-                                s.classList.remove('far');
-                                s.classList.add('fas');
-                            } else {
-                                s.classList.remove('fas');
-                                s.classList.add('far');
-                            }
-                        });
+                        userStars.forEach(s => s.classList.remove('hover'));
                     });
                 });
             }
-
-            // Gestion du formulaire de commentaire avec AJAX
+            
+            // Compteur de caractères pour le commentaire
+            const commentTextarea = document.getElementById('user-comment');
+            const charCount = document.getElementById('char-count');
+            const submitBtn = document.getElementById('submit-comment');
+            
+            if (commentTextarea && charCount) {
+                commentTextarea.addEventListener('input', function() {
+                    const length = this.value.length;
+                    charCount.textContent = length;
+                    
+                    if (submitBtn) {
+                        submitBtn.disabled = length < 10 || userRating === 0;
+                    }
+                });
+            }
+            
+            // Gestion du formulaire de commentaire
             const commentForm = document.getElementById('comment-form');
             if (commentForm) {
-                commentForm.addEventListener('submit', function(e) {
+                commentForm.addEventListener('submit', async function(e) {
                     e.preventDefault();
                     
-                    const submitBtn = document.getElementById('submit-comment');
-                    const formData = new FormData(this);
-                    
+                    // Validation
                     if (userRating === 0) {
-                        alert('Veuillez donner une note avant de publier votre commentaire.');
+                        showAlert('Veuillez donner une note avant de publier votre commentaire.', 'error');
                         return;
                     }
-
-                    submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publication...';
-
-                    fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
+                    
+                    if (commentTextarea && commentTextarea.value.length < 10) {
+                        showAlert('Le commentaire doit contenir au moins 10 caractères.', 'error');
+                        return;
+                    }
+                    
+                    // Préparer l'envoi
+                    const formData = new FormData(this);
+                    const submitText = document.getElementById('submit-text');
+                    
+                    // Désactiver le bouton
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitText.textContent = 'Publication...';
+                        submitBtn.innerHTML = '<div class="loader"></div> Publication...';
+                    }
+                    
+                    try {
+                        const response = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-Token': csrfToken
+                            }
+                        });
+                        
+                        const data = await response.json();
+                        
                         if (data.success) {
-                            // Ajouter le nouveau commentaire à la liste
+                            // Ajouter le nouveau commentaire
                             addNewComment(data.commentaire);
                             
-                            // Mettre à jour les notes moyennes
-                            document.getElementById('average-rating').textContent = data.noteMoyenne;
-                            document.getElementById('rating-count').textContent = 'Basé sur ' + data.nombreNotes + ' évaluation(s)';
-                            
-                            // Mettre à jour les étoiles moyennes
-                            updateAverageStars(data.noteMoyenne);
+                            // Mettre à jour les statistiques
+                            updateRatingStats(data.noteMoyenne, data.nombreNotes);
                             
                             // Réinitialiser le formulaire
                             commentForm.reset();
                             userRating = 0;
                             userNoteInput.value = 0;
+                            charCount.textContent = '0';
+                            
+                            // Réinitialiser les étoiles
                             userStars.forEach(star => {
                                 star.classList.remove('fas');
                                 star.classList.add('far');
+                                star.classList.remove('active');
                             });
                             
-                            // Afficher message de succès
+                            // Message de succès
                             showAlert('Votre commentaire a été publié avec succès!', 'success');
+                            
+                            // Réinitialiser le message de note
+                            const messageEl = document.getElementById('rating-message');
+                            if (messageEl) messageEl.textContent = '';
                         } else {
-                            showAlert('Erreur lors de la publication du commentaire.', 'error');
+                            showAlert(data.message || 'Erreur lors de la publication.', 'error');
                         }
-                    })
-                    .catch(error => {
+                    } catch (error) {
                         console.error('Error:', error);
-                        showAlert('Erreur lors de la publication du commentaire.', 'error');
-                    })
-                    .finally(() => {
-                        submitBtn.disabled = false;
-                        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Publier le commentaire';
-                    });
+                        showAlert('Une erreur est survenue. Veuillez réessayer.', 'error');
+                    } finally {
+                        // Réactiver le bouton
+                        if (submitBtn) {
+                            submitBtn.disabled = true;
+                            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> <span id="submit-text">Publier le commentaire</span>';
+                        }
+                    }
                 });
             }
-
+            
+            // Fonction pour ajouter un nouveau commentaire
             function addNewComment(commentData) {
                 const commentsList = document.getElementById('comments-list');
-                const newComment = document.createElement('div');
-                newComment.className = 'comment-item';
+                const commentsCount = document.getElementById('comments-count');
                 
+                // Supprimer l'état vide s'il existe
+                const emptyState = commentsList.querySelector('.empty-state');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+                
+                // Créer le nouvel élément
+                const commentDiv = document.createElement('div');
+                commentDiv.className = 'comment-item fade-in';
+                
+                // Générer les étoiles
                 let starsHTML = '';
                 for (let i = 1; i <= 5; i++) {
-                    if (i <= commentData.note) {
-                        starsHTML += '<i class="fas fa-star star"></i>';
-                    } else {
-                        starsHTML += '<i class="far fa-star star"></i>';
-                    }
+                    starsHTML += i <= (commentData.note || 0) ? 
+                        '<i class="fas fa-star star"></i>' : 
+                        '<i class="far fa-star star"></i>';
                 }
-
-                // Vérifier si l'utilisateur est l'auteur du contenu
-                const isAuthor = {{ Auth::id() }} === {{ $contenu->user_id }};
+                
+                // Formater la date
+                const commentDate = new Date(commentData.created_at);
+                const formattedDate = commentDate.toLocaleDateString('fr-FR', { 
+                    day: '2-digit', 
+                    month: '2-digit', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // Avatar initials
+                const authorName = commentData.user_name || 'Utilisateur';
+                const initials = authorName.substring(0, 2).toUpperCase();
+                
+                // Vérifier si l'utilisateur est l'auteur
+                const isAuthor = commentData.user_id === {{ $contenu->user_id }};
                 const authorBadge = isAuthor ? 
-                    '<span class="author-badge" style="background: var(--primary); font-size: 0.8rem; padding: 0.2rem 0.6rem;"><i class="fas fa-crown"></i> Auteur</span>' : 
+                    '<span class="comment-author-badge"><i class="fas fa-crown"></i> Auteur</span>' : 
                     '';
-
-                newComment.innerHTML = `
+                
+                // HTML du commentaire
+                commentDiv.innerHTML = `
                     <div class="comment-header">
-                        <div>
-                            <div class="comment-author">
-                                ${commentData.user_name}
-                                ${authorBadge}
+                        <div class="comment-author-info">
+                            <div class="comment-author-avatar">${initials}</div>
+                            <div>
+                                <div class="comment-author">
+                                    ${escapeHtml(authorName)}
+                                    ${authorBadge}
+                                </div>
+                                <div class="comment-date">${formattedDate}</div>
                             </div>
-                            <div class="comment-date">${new Date(commentData.created_at).toLocaleDateString('fr-FR', { 
-                                day: 'numeric', 
-                                month: 'long', 
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                            })}</div>
                         </div>
                         <div class="comment-rating">
                             ${starsHTML}
                         </div>
                     </div>
-                    <div class="comment-text">${commentData.commentaire}</div>
+                    <div class="comment-text">${escapeHtml(commentData.commentaire || '')}</div>
                 `;
-
+                
                 // Ajouter en haut de la liste
-                const firstComment = commentsList.firstChild;
-                if (firstComment && firstComment.classList.contains('comment-item')) {
-                    commentsList.insertBefore(newComment, firstComment);
+                const firstComment = commentsList.firstElementChild;
+                if (firstComment) {
+                    commentsList.insertBefore(commentDiv, firstComment);
                 } else {
-                    commentsList.appendChild(newComment);
+                    commentsList.appendChild(commentDiv);
                 }
                 
-                // Mettre à jour le compteur de commentaires
-                const commentTitle = document.querySelector('.comments-section h3');
-                const currentCount = parseInt(commentTitle.textContent.match(/\d+/)[0]) || 0;
-                commentTitle.textContent = `Commentaires (${currentCount + 1})`;
-
-                // Supprimer le message "Aucun commentaire" s'il existe
-                const emptyMessage = commentsList.querySelector('.comment-text[style*="italic"]');
-                if (emptyMessage) {
-                    emptyMessage.closest('.comment-item').remove();
-                }
+                // Mettre à jour le compteur
+                const currentCount = parseInt(commentsCount.textContent) || 0;
+                commentsCount.textContent = currentCount + 1;
             }
-
+            
+            // Mettre à jour les statistiques de notation
+            function updateRatingStats(averageRating, count) {
+                // Note moyenne
+                const avgRatingEl = document.querySelector('.average-rating');
+                if (avgRatingEl) {
+                    avgRatingEl.textContent = (averageRating || 0).toFixed(1);
+                }
+                
+                // Nombre d'évaluations
+                const ratingCountEl = document.querySelector('.rating-count');
+                if (ratingCountEl) {
+                    ratingCountEl.textContent = `Basé sur ${count || 0} évaluation${count > 1 ? 's' : ''}`;
+                }
+                
+                // Étoiles moyennes
+                updateAverageStars(averageRating || 0);
+            }
+            
+            // Mettre à jour les étoiles moyennes
             function updateAverageStars(averageRating) {
-                const averageStars = document.getElementById('average-stars');
+                const averageStars = document.querySelector('.rating-stars');
+                if (!averageStars) return;
+                
                 averageStars.innerHTML = '';
                 
                 for (let i = 1; i <= 5; i++) {
                     const star = document.createElement('i');
                     if (i <= Math.floor(averageRating)) {
-                        star.className = 'fas fa-star star active';
+                        star.className = 'fas fa-star star';
                     } else if (i - 0.5 <= averageRating) {
-                        star.className = 'fas fa-star-half-alt star active';
+                        star.className = 'fas fa-star-half-alt star';
                     } else {
                         star.className = 'far fa-star star';
                     }
                     averageStars.appendChild(star);
                 }
             }
-
+            
+            // Fonction d'échappement HTML
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            // Afficher une alerte
             function showAlert(message, type) {
+                // Supprimer les anciennes alertes
+                document.querySelectorAll('.alert').forEach(alert => {
+                    alert.remove();
+                });
+                
+                // Créer la nouvelle alerte
                 const alertDiv = document.createElement('div');
                 alertDiv.className = `alert alert-${type}`;
-                alertDiv.textContent = message;
+                alertDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle me-2"></i>${message}`;
                 
-                const contentContainer = document.querySelector('.content-container');
-                contentContainer.insertBefore(alertDiv, contentContainer.firstChild);
+                document.body.appendChild(alertDiv);
                 
+                // Auto-suppression
                 setTimeout(() => {
-                    alertDiv.remove();
+                    alertDiv.style.transition = 'opacity 0.5s ease';
+                    alertDiv.style.opacity = '0';
+                    setTimeout(() => alertDiv.remove(), 500);
                 }, 5000);
             }
         });
-
+        
         // Fonction de partage
         function shareContent() {
-            if (navigator.share) {
-                navigator.share({
-                    title: '{{ $contenu->titre }}',
-                    text: 'Découvrez ce contenu sur BeninHeritage',
-                    url: window.location.href
-                })
-                .then(() => console.log('Contenu partagé avec succès'))
-                .catch((error) => console.log('Erreur de partage:', error));
+            const shareData = {
+                title: '{{ $contenu->titre }}',
+                text: 'Découvrez ce contenu sur BéninCulture',
+                url: window.location.href
+            };
+            
+            if (navigator.share && navigator.canShare(shareData)) {
+                navigator.share(shareData)
+                .catch(err => {
+                    if (err.name !== 'AbortError') {
+                        copyToClipboard();
+                    }
+                });
             } else {
-                // Fallback pour les navigateurs qui ne supportent pas l'API de partage
-                navigator.clipboard.writeText(window.location.href)
-                    .then(() => alert('Lien copié dans le presse-papier !'))
-                    .catch(() => {
-                        // Fallback ultime
-                        const tempInput = document.createElement('input');
-                        tempInput.value = window.location.href;
-                        document.body.appendChild(tempInput);
-                        tempInput.select();
-                        document.execCommand('copy');
-                        document.body.removeChild(tempInput);
-                        alert('Lien copié dans le presse-papier !');
-                    });
+                copyToClipboard();
             }
         }
-
-        // Auto-hide alerts after 5 seconds
-        document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
-                const alerts = document.querySelectorAll('.alert');
-                alerts.forEach(alert => {
-                    alert.style.transition = 'opacity 0.5s ease';
-                    alert.style.opacity = '0';
-                    setTimeout(() => alert.remove(), 500);
+        
+        // Copier dans le presse-papier
+        function copyToClipboard() {
+            const text = `{{ $contenu->titre }}\n${window.location.href}`;
+            
+            navigator.clipboard.writeText(text)
+                .then(() => showAlert('Lien copié dans le presse-papier !', 'success'))
+                .catch(() => {
+                    // Fallback
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    showAlert('Lien copié dans le presse-papier !', 'success');
                 });
-            }, 5000);
-        });
+        }
+        
+        // Auto-suppression des alertes
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.remove();
+            });
+        }, 5000);
     </script>
 </body>
 </html>

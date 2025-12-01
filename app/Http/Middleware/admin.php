@@ -17,12 +17,10 @@ class Admin
             return redirect()->route('login');
         }
 
-        if (Auth::user()->id_role != 1) {
-            // Rediriger temporairement vers la page d'accueil principale
-            return redirect('/accueil')->with('error', 'Accès non autorisé. Droits administrateur requis.');
-            
-            // Ou vers le dashboard si vous préférez
-            // return redirect()->route('dashboard')->with('error', 'Accès non autorisé.');
+        $user = Auth::user();
+        if (!in_array($user->role_id, [1, 2])) { // 1 = Admin, 2 = Modérateur
+            return redirect()->route('front.accueil')
+                ->with('error', 'Accès non autorisé. Droits administrateur requis.');
         }
 
         return $next($request);

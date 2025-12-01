@@ -17,6 +17,10 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+
+        if ($user->role_id == 3) { // 3 = Utilisateur
+            return redirect()->route('front.accueil');
+        }
         
         // Rediriger les modérateurs vers l'index des contenus
         if ($user->role_id == 2) { // 2 = Modérateur
