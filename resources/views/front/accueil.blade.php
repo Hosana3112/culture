@@ -7,6 +7,7 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         /* --- VARIABLES & RESET --- */
@@ -96,9 +97,20 @@
             background: rgba(255, 255, 255, 0.98);
         }
 
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-img {
+            height: 40px;
+            width: auto;
+        }
+
         .logo {
             font-family: var(--font-head);
-            font-size: 2rem;
+            font-size: 1.8rem;
             color: var(--primary);
             font-weight: 900;
             animation: slideInLeft 1s ease;
@@ -150,6 +162,85 @@
         .btn-cta:hover { 
             transform: translateY(-3px);
             box-shadow: 0 8px 25px rgba(224, 84, 46, 0.4);
+        }
+
+        /* AVATARS PAR DÉFAUT */
+        .user-image-default {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            font-size: 1rem;
+            background: var(--accent-color);
+        }
+
+        .user-image-default i {
+            font-size: 1.2rem;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 1rem 0;
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .user-menu:hover .user-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .user-dropdown a {
+            display: block;
+            padding: 0.8rem 1.5rem;
+            color: var(--dark);
+            transition: all 0.3s ease;
+        }
+
+        .user-dropdown a:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .user-dropdown .divider {
+            height: 1px;
+            background: #eee;
+            margin: 0.5rem 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover {
+            background: rgba(0,0,0,0.05);
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary);
         }
 
         /* --- HERO SECTION AVEC SLIDER --- */
@@ -380,6 +471,19 @@
             color: var(--accent);
         }
 
+        .read-more {
+            background: var(--primary);
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .read-more:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
         /* --- SECTION LANGUES & RÉGIONS --- */
         .regions-section {
             background: linear-gradient(135deg, #e9e5db 0%, #f5f2eb 100%);
@@ -516,6 +620,7 @@
             .section-title h2 { font-size: 2.2rem; }
             .languages-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
             .lang-bubble { width: 150px; height: 150px; }
+            .user-name { display: none; }
         }
 
         @media (max-width: 480px) {
@@ -530,119 +635,170 @@
 
     <!-- MENU HORIZONTAL COMPLET -->
     <nav id="navbar">
-        <div class="logo">Benin<span>Heritage</span></div>
+        <div class="logo-container">
+            <img src="{{ asset('adminlte/img/logoculture__2_-removebg-preview.png') }}" alt="BeninHeritage Logo" class="logo-img">
+            <div class="logo">Benin<span>Heritage</span></div>
+        </div>
         <div class="nav-links">
             <a href="#gastronomie">Gastronomie</a>
             <a href="#contes">Contes & Légendes</a>
             <a href="#regions">Régions</a>
         </div>
-        <a href="/login" class="btn-cta">Explorer</a>
+        
+        <!-- Affichage conditionnel selon l'état de connexion -->
+        @auth
+            <div class="user-menu">
+                <div class="user-info">
+                    @php
+                        $user = Auth::user();
+                        $sexe = strtolower($user->sexe ?? '');
+                        
+                        if ($sexe === 'homme') {
+                            $avatarIcon = 'bi-person';
+                        } elseif ($sexe === 'femme') {
+                            $avatarIcon = 'bi-person-fill';
+                        } else {
+                            $avatarIcon = 'bi-person';
+                        }
+                        
+                        $hasPhoto = false;
+                        $photoUrl = null;
+                        
+                        if ($user->photo && file_exists(storage_path('app/public/' . $user->photo))) {
+                            $hasPhoto = true;
+                            $photoUrl = asset('storage/' . $user->photo);
+                        }
+                    @endphp
+
+                    @if($hasPhoto)
+                        <img src="{{ $photoUrl }}" class="user-image rounded-circle shadow" alt="Photo de profil" style="width: 40px; height: 40px; object-fit: cover;">
+                    @else
+                        <div class="user-image-default">
+                            <i class="{{ $avatarIcon }}"></i>
+                        </div>
+                    @endif
+                    <span class="user-name">{{ $user->prenom ?? 'Utilisateur' }}</span>
+                </div>
+                <div class="user-dropdown">
+                    <a href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Modifier le profil</a>
+                    <a href="{{ route('contenus.create') }}"><i class="bi bi-plus-circle me-2"></i>Créer un contenu</a>
+                    <div class="divider"></div>
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                        @csrf
+                        <button type="submit" style="background: none; border: none; width: 100%; text-align: left; padding: 0.8rem 1.5rem; color: var(--dark); cursor: pointer; transition: all 0.3s ease;">
+                            <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @else
+            <a href="/login" class="btn-cta">Explorer</a>
+        @endauth
     </nav>
 
     <!-- Hero Section avec Slider -->
     <div class="hero-slider">
-        <div class="slide active" style="background-image: url('C:/xampp/htdocs/culture/public/adminlte/img/kwabo.png')"></div>
-        <div class="slide" style="background-image: url('C:/xampp/htdocs/culture/public/adminlte/img/amazone.jpeg')"></div>
-        <div class="slide" style="background-image: url('C:/xampp/htdocs/culture/public/adminlte/img/Ketou-guelede-tourisme.webp')"></div>
-        <div class="slide" style="background-image: url('C:/xampp/htdocs/culture/public/adminlte/img/man-tindjan.webp')"></div>
+        <div class="slide active" style="background-image: url('{{ asset('adminlte/img/kwabo.png') }}')"></div>
+        <div class="slide" style="background-image: url('{{ asset('adminlte/img/amazone.jpeg') }}')"></div>
+        <div class="slide" style="background-image: url('{{ asset('adminlte/img/Ketou-guelede-tourisme.webp') }}')"></div>
+        <div class="slide" style="background-image: url('{{ asset('adminlte/img/man-tindjan.webp') }}')"></div>
         
         <div class="hero-content">
             <h1>L'Héritage du Bénin</h1>
             <p>Plongez au cœur du berceau du Vaudou, découvrez une gastronomie riche et vibrez au rythme de nos traditions ancestrales.</p>
-            <a href="/login" class="btn-cta hero-btn" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 2px solid white;">Commencer le voyage</a>
+            @guest
+                <a href="/login" class="btn-cta hero-btn" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 2px solid white;">Commencer le voyage</a>
+            @endguest
         </div>
     </div>
 
+    <!-- Section Gastronomie -->
     <section id="gastronomie">
         <div class="section-title">
             <h2>Saveurs & Culture</h2>
-            <p>De la cuisine de rue aux contes du village, découvrez l'âme authentique du Bénin</p>
+            <p>Découvrez les dernières recettes partagées par notre communauté</p>
         </div>
 
         <div class="content-grid">
+            @forelse($gastronomie_contenus as $contenu)
             <div class="card">
-                <div class="card-img" style="background-color: #8b4513;">
-                    Image: Amiwo au Poulet - Remplacez par votre image
+                @php
+                    $mediaUrl = null;
+                    // Récupérer le premier média associé au contenu
+                    if ($contenu->media && $contenu->media->isNotEmpty()) {
+                        $firstMedia = $contenu->media->first();
+                        $mediaUrl = asset('storage/' . $firstMedia->chemin);
+                    } else {
+                        // Image par défaut si aucun média n'est associé
+                        $mediaUrl = asset('adminlte/img/default-food.jpg');
+                    }
+                @endphp
+                <div class="card-img" style="background-image: url('{{ $mediaUrl }}')">
+                    <div class="card-overlay"></div>
                 </div>
                 <div class="card-body">
-                    <span class="tag">Recette</span>
-                    <h3>L'Amiwo au Poulet</h3>
-                    <p>La célèbre pâte rouge, emblème des festivités, accompagnée de sa viande assaisonnée et épicée à la perfection.</p>
-                    <a href="#" class="card-link">Voir la recette <i class="fas fa-arrow-right"></i></a>
+                    <span class="tag">{{ $contenu->type->nom ?? 'Recette' }}</span>
+                    <h3>{{ $contenu->titre }}</h3>
+                    <p>{{ Str::limit($contenu->description, 120) }}</p>
+                    @auth
+                        <a href="{{ route('contenus.show', $contenu->id) }}" class="card-link read-more">Lire la suite</a>
+                    @else
+                        <a href="/login" class="card-link read-more" onclick="showLoginMessage()">Lire la suite</a>
+                    @endauth
                 </div>
             </div>
-
-            <div class="card">
-                <div class="card-img" style="background-color: #a0522d;">
-                    Image: Conte traditionnel - Remplacez par votre image
-                </div>
-                <div class="card-body">
-                    <span class="tag">Conte</span>
-                    <h3>L'Araignée et la Sagesse</h3>
-                    <p>Un conte traditionnel qui explique comment la sagesse s'est répandue à travers le monde grâce à l'astuce d'Anansi.</p>
-                    <a href="#" class="card-link">Lire l'histoire <i class="fas fa-book-open"></i></a>
-                </div>
+            @empty
+            <div class="no-content">
+                <p>Aucune recette disponible pour le moment.</p>
             </div>
-
-            <div class="card">
-                <div class="card-img" style="background-color: #cd853f;">
-                    Image: Igname Pilée - Remplacez par votre image
-                </div>
-                <div class="card-body">
-                    <span class="tag">Recette</span>
-                    <h3>Igname Pilée (Ago)</h3>
-                    <p>Le plat roi du centre et du nord, servi avec une sauce arachide ou graine onctueuse, un délice authentique.</p>
-                    <a href="#" class="card-link">Voir la recette <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
+            @endforelse
         </div>
     </section>
 
+    <!-- Section Contes & Légendes -->
     <section id="contes">
         <div class="section-title">
             <h2>Contes & Légendes</h2>
-            <p>Découvrez la sagesse ancestrale à travers les histoires qui ont façonné l'imaginaire béninois</p>
+            <p>Découvrez les dernières histoires partagées par notre communauté</p>
         </div>
 
         <div class="content-grid">
+            @forelse($contes_contenus as $contenu)
             <div class="card">
-                <div class="card-img" style="background-color: #2f4f4f;">
-                    Image: Conte 1 - Remplacez par votre image
+                @php
+                    $mediaUrl = null;
+                    // Récupérer le premier média associé au contenu
+                    if ($contenu->media && $contenu->media->isNotEmpty()) {
+                        $firstMedia = $contenu->media->first();
+                        $mediaUrl = asset('storage/' . $firstMedia->chemin);
+                    } else {
+                        // Image par défaut si aucun média n'est associé
+                        $mediaUrl = asset('adminlte/img/default-story.jpg');
+                    }
+                @endphp
+                <div class="card-img" style="background-image: url('{{ $mediaUrl }}')">
+                    <div class="card-overlay"></div>
                 </div>
                 <div class="card-body">
-                    <span class="tag">Légende</span>
-                    <h3>La Reine Tassi Hangbé</h3>
-                    <p>L'histoire méconnue de la seule femme à avoir régné sur le royaume du Dahomey et son héritage culturel.</p>
-                    <a href="#" class="card-link">Lire la légende <i class="fas fa-book-open"></i></a>
+                    <span class="tag">{{ $contenu->type->nom ?? 'Conte' }}</span>
+                    <h3>{{ $contenu->titre }}</h3>
+                    <p>{{ Str::limit($contenu->description, 120) }}</p>
+                    @auth
+                        <a href="{{ route('contenus.show', $contenu->id) }}" class="card-link read-more">Lire la suite</a>
+                    @else
+                        <a href="/login" class="card-link read-more" onclick="showLoginMessage()">Lire la suite</a>
+                    @endauth
                 </div>
             </div>
-
-            <div class="card">
-                <div class="card-img" style="background-color: #556b2f;">
-                    Image: Conte 2 - Remplacez par votre image
-                </div>
-                <div class="card-body">
-                    <span class="tag">Mythe</span>
-                    <h3>La Création selon les Fon</h3>
-                    <p>Comment Mawu-Lisa a créé le monde et a donné naissance aux vodouns qui régissent l'univers.</p>
-                    <a href="#" class="card-link">Découvrir <i class="fas fa-arrow-right"></i></a>
-                </div>
+            @empty
+            <div class="no-content">
+                <p>Aucun conte disponible pour le moment.</p>
             </div>
-
-            <div class="card">
-                <div class="card-img" style="background-color: #6b8e23;">
-                    Image: Conte 3 - Remplacez par votre image
-                </div>
-                <div class="card-body">
-                    <span class="tag">Fable</span>
-                    <h3>Le Lièvre et l'Éléphant</h3>
-                    <p>Une fable qui enseigne que l'intelligence et la ruse peuvent triompher de la force brute.</p>
-                    <a href="#" class="card-link">Lire la fable <i class="fas fa-book-open"></i></a>
-                </div>
-            </div>
+            @endforelse
         </div>
     </section>
 
+    <!-- Section Régions & Langues -->
     <section id="regions" class="regions-section">
         <div class="section-title">
             <h2>Régions & Langues</h2>
@@ -656,26 +812,13 @@
         </div>
 
         <div class="languages-grid">
+            @foreach($langues as $langue)
             <div class="lang-bubble">
                 <i class="fas fa-comments"></i>
-                <h4>Fon</h4>
-                <small>Sud / Centre</small>
+                <h4>{{ $langue->nom }}</h4>
+                <small>{{ $langue->region->nom_region ?? 'Bénin' }}</small>
             </div>
-            <div class="lang-bubble">
-                <i class="fas fa-comments"></i>
-                <h4>Yoruba</h4>
-                <small>Plateau / Sud</small>
-            </div>
-            <div class="lang-bubble">
-                <i class="fas fa-comments"></i>
-                <h4>Bariba</h4>
-                <small>Nord / Borgou</small>
-            </div>
-            <div class="lang-bubble">
-                <i class="fas fa-comments"></i>
-                <h4>Dendi</h4>
-                <small>Extrême Nord</small>
-            </div>
+            @endforeach
         </div>
     </section>
 
@@ -734,6 +877,12 @@
                 this.classList.add('active');
             });
         });
+
+        // Message de connexion
+        function showLoginMessage() {
+            alert('Veuillez vous connecter pour lire la suite de ce contenu.');
+            return false;
+        }
     </script>
 </body>
 </html>

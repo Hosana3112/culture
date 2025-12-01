@@ -77,6 +77,33 @@
             text-align: center;
             line-height: 1.2;
         }
+
+        /* AVATARS PAR DÉFAUT */
+        .user-image-default {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            font-size: 1rem;
+            background: var(--accent-color);
+        }
+
+        .user-image-default i {
+            font-size: 1.2rem;
+        }
+
+        .user-header .user-image-default {
+            width: 90px;
+            height: 90px;
+            font-size: 2.5rem;
+        }
+
+        .user-header .user-image-default i {
+            font-size: 3rem;
+        }
         
         .app-header.navbar {
             background-color: white !important;
@@ -376,23 +403,67 @@
             
             <li class="nav-item dropdown user-menu">
               <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown">
-                <img
-                  src="{{ Auth::user()->photo ?? URL::asset('adminlte/img/default-user.png') }}"
-                  class="user-image rounded-circle shadow me-2"
-                  alt="Image Utilisateur"
-                />
-                <span class="d-none d-md-inline">{{ Auth::user()->prenom ?? 'Utilisateur' }} {{ Auth::user()->nom ?? '' }}</span>
+                <!-- Photo de profil dynamique -->
+                @php
+                    $user = Auth::user();
+                    $sexe = strtolower($user->sexe ?? '');
+                    
+                    // Déterminer l'icône selon le sexe
+                    if ($sexe === 'homme') {
+                        $avatarIcon = 'bi-person';
+                    } elseif ($sexe === 'femme') {
+                        $avatarIcon = 'bi-person-fill';
+                    } else {
+                        $avatarIcon = 'bi-person';
+                    }
+                    
+                    $hasPhoto = false;
+                    $photoUrl = null;
+                    
+                    if ($user->photo && file_exists(storage_path('app/public/' . $user->photo))) {
+                        $hasPhoto = true;
+                        $photoUrl = asset('storage/' . $user->photo);
+                    }
+                @endphp
+
+                @if($hasPhoto)
+                  <img
+                    src="{{ $photoUrl }}"
+                    class="user-image rounded-circle shadow me-2"
+                    alt="Photo de profil"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="user-image-default shadow me-2" style="display: none;">
+                    <i class="{{ $avatarIcon }}"></i>
+                  </div>
+                @else
+                  <div class="user-image-default shadow me-2">
+                    <i class="{{ $avatarIcon }}"></i>
+                  </div>
+                @endif
+                <span class="d-none d-md-inline">{{ $user->prenom ?? 'Utilisateur' }} {{ $user->nom ?? '' }}</span>
               </a>
               <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                 <li class="user-header text-bg-primary">
-                  <img
-                    src="{{ Auth::user()->photo ?? URL::asset('adminlte/img/default-user.png') }}"
-                    class="rounded-circle shadow"
-                    alt="Image Utilisateur"
-                  />
+                  <!-- Photo dans le dropdown -->
+                  @if($hasPhoto)
+                    <img
+                      src="{{ $photoUrl }}"
+                      class="rounded-circle shadow"
+                      alt="Photo de profil"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    />
+                    <div class="user-image-default shadow" style="display: none;">
+                      <i class="{{ $avatarIcon }}"></i>
+                    </div>
+                  @else
+                    <div class="user-image-default shadow">
+                      <i class="{{ $avatarIcon }}"></i>
+                    </div>
+                  @endif
                   <p>
-                    {{ Auth::user()->prenom ?? 'Utilisateur' }} {{ Auth::user()->nom ?? '' }}
-                    <small>{{ Auth::user()->role->nom ?? 'Administrateur' }}</small>
+                    {{ $user->prenom ?? 'Utilisateur' }} {{ $user->nom ?? '' }}
+                    <small>{{ $user->role->nom ?? 'Administrateur' }}</small>
                   </p>
                 </li>
                 <li class="user-body">
