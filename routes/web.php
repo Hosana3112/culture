@@ -10,6 +10,16 @@ Route::get('/', function () {
 });
 
 
+// Routes de paiement
+Route::get('/payment', [PaymentController::class, 'showPaymentForm'])->name('payment.form');
+Route::post('/payment/process', [PaymentController::class, 'processPayment'])->name('payment.process');
+Route::get('/payment/success', [PaymentController::class, 'success'])->name('payment.success');
+Route::get('/payment/cancel', [PaymentController::class, 'cancel'])->name('payment.cancel');
+Route::get('/payment/status/{reference}', [PaymentController::class, 'checkStatus'])->name('payment.status');
+
+// Webhook (doit être en POST)
+Route::post('/webhook/fedapay', [PaymentController::class, 'webhook'])->name('webhook.fedapay');
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified',])->name('dashboard');

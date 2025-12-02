@@ -11,24 +11,33 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
-        /* --- VARIABLES --- */
+        /* ==========================================================================
+           VARIABLES & RESET
+           ========================================================================== */
         :root {
-            --primary: #1a4d2e; /* Vert Forêt profond */
-            --secondary: #d4a017; /* Or/Ocre */
-            --accent: #e0542e; /* Terre cuite */
-            --light: #f9f7f2; /* Blanc cassé / Coquille d'oeuf */
-            --dark: #2c2c2c;
-            --gray: #666;
-            --white: #ffffff;
-            --shadow: 0 10px 30px rgba(0,0,0,0.08);
-            --shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
-            --radius: 20px;
-            --transition: all 0.4s ease;
+            --primary: #1a4d2e;           /* Vert Forêt */
+            --primary-light: #2c7744;     /* Vert clair */
+            --secondary: #d4a017;         /* Or/Ocre */
+            --accent: #e0542e;            /* Terre cuite */
+            --light: #f9f7f2;             /* Blanc cassé */
+            --light-gray: #f5f5f5;        /* Gris clair */
+            --dark: #2c2c2c;              /* Texte principal */
+            --gray: #666;                 /* Texte secondaire */
+            --white: #ffffff;             /* Blanc pur */
+            --shadow: 0 8px 25px rgba(0,0,0,0.08);
+            --shadow-hover: 0 15px 35px rgba(0,0,0,0.12);
+            --shadow-card: 0 5px 15px rgba(0,0,0,0.05);
+            --radius-sm: 10px;
+            --radius-md: 15px;
+            --radius-lg: 20px;
+            --radius-xl: 30px;
+            --radius-round: 50px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             --font-head: 'Playfair Display', serif;
             --font-body: 'Poppins', sans-serif;
         }
 
-        /* --- RESET & BASE STYLES --- */
         * {
             margin: 0;
             padding: 0;
@@ -37,7 +46,7 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 80px; /* Pour compenser la navbar fixe */
+            scroll-padding-top: 80px;
         }
 
         body {
@@ -46,7 +55,9 @@
             color: var(--dark);
             line-height: 1.6;
             overflow-x: hidden;
-            padding-top: 80px; /* Hauteur de la navbar */
+            padding-top: 80px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         a { 
@@ -55,10 +66,52 @@
             transition: var(--transition); 
         }
         
-        ul { list-style: none; }
-        img { max-width: 100%; height: auto; }
-        button { cursor: pointer; border: none; background: none; font-family: inherit; }
+        ul, ol { list-style: none; }
+        img { max-width: 100%; height: auto; display: block; }
+        button { 
+            cursor: pointer; 
+            border: none; 
+            background: none; 
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
 
+        /* ==========================================================================
+           TYPOGRAPHY
+           ========================================================================== */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-head);
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 3.5rem; }
+        h2 { font-size: 2.5rem; }
+        h3 { font-size: 1.8rem; }
+        h4 { font-size: 1.4rem; }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--gray);
+        }
+
+        .text-lead {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--gray);
+        }
+
+        .text-small {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* ==========================================================================
+           LAYOUT & CONTAINERS
+           ========================================================================== */
         .container {
             width: 100%;
             max-width: 1200px;
@@ -66,140 +119,106 @@
             padding: 0 20px;
         }
 
-        /* --- ANIMATIONS --- */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        @keyframes slideInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        /* --- NAVIGATION --- */
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1.5rem 5%;
-            background: rgba(255, 255, 255, 0.98);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-            box-shadow: 0 2px 30px rgba(0,0,0,0.1);
-            backdrop-filter: blur(10px);
-            transition: var(--transition);
-        }
-
-        .navbar.scrolled {
-            padding: 1rem 5%;
-            background: var(--white);
-        }
-
-        .logo-container {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .logo-img {
-            height: 40px;
-            width: auto;
-            transition: var(--transition);
-        }
-
-        .logo-text {
-            font-family: var(--font-head);
-            font-size: 1.8rem;
-            color: var(--primary);
-            font-weight: 900;
-            animation: slideInLeft 1s ease;
-        }
-
-        .logo-text span { 
-            color: var(--secondary);
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2.5rem;
-            align-items: center;
-        }
-
-        .nav-links a {
-            font-weight: 500;
-            font-size: 1rem;
-            color: var(--dark);
+        .section {
+            padding: 5rem 0;
             position: relative;
-            padding: 0.5rem 0;
         }
 
-        .nav-links a::after {
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title::after {
             content: '';
             position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--secondary);
-            transition: width 0.3s ease;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            border-radius: 2px;
         }
 
-        .nav-links a:hover::after {
-            width: 100%;
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
         }
 
-        /* --- BOUTONS --- */
+        /* ==========================================================================
+           BUTTONS
+           ========================================================================== */
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            padding: 0.8rem 2rem;
-            border-radius: 50px;
+            padding: 0.7rem 1.8rem;
+            border-radius: var(--radius-round);
             font-weight: 600;
+            font-size: 0.95rem;
             transition: var(--transition);
-            text-align: center;
+            position: relative;
+            overflow: hidden;
             white-space: nowrap;
+            text-align: center;
+            border: none;
+            cursor: pointer;
         }
 
-        .btn-cta {
-            background: linear-gradient(135deg, var(--accent), #ff6b4a);
-            color: var(--white) !important;
-            box-shadow: 0 4px 15px rgba(224, 84, 46, 0.3);
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.2), 
+                transparent
+            );
+            transition: left 0.6s ease;
         }
 
-        .btn-cta:hover { 
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(224, 84, 46, 0.4);
+        .btn:hover::after {
+            left: 100%;
         }
 
+        /* Primary Button (Vert) */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(26, 77, 46, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 77, 46, 0.3);
+        }
+
+        /* Secondary Button (Or) */
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #e6b400);
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(212, 160, 23, 0.2);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 160, 23, 0.3);
+        }
+
+        /* Outline Button */
         .btn-outline {
             background: transparent;
             color: var(--primary);
@@ -209,37 +228,156 @@
         .btn-outline:hover {
             background: var(--primary);
             color: var(--white);
+            transform: translateY(-2px);
         }
 
-        /* --- MENU UTILISATEUR --- */
+        /* Small Button */
+        .btn-sm {
+            padding: 0.5rem 1.2rem;
+            font-size: 0.85rem;
+        }
+
+        /* Large Button */
+        .btn-lg {
+            padding: 0.9rem 2.2rem;
+            font-size: 1.1rem;
+        }
+
+        /* ==========================================================================
+           NAVIGATION
+           ========================================================================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 5%;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            border-bottom: 1px solid rgba(212, 160, 23, 0.1);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 5%;
+            background: rgba(255, 255, 255, 0.99);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.08);
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-family: var(--font-head);
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .logo-img {
+            height: 40px;
+            width: auto;
+            transition: var(--transition);
+        }
+
+        .logo:hover .logo-img {
+            transform: rotate(-5deg) scale(1.05);
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--dark);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* ==========================================================================
+           USER MENU
+           ========================================================================== */
         .user-menu {
             position: relative;
         }
 
-        .user-info {
+        .user-trigger {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            cursor: pointer;
-            padding: 0.5rem 0.75rem;
-            border-radius: 25px;
+            gap: 0.6rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: var(--radius-round);
+            background: rgba(26, 77, 46, 0.05);
+            border: 1px solid transparent;
             transition: var(--transition);
+            cursor: pointer;
         }
 
-        .user-info:hover {
-            background: rgba(0,0,0,0.05);
+        .user-trigger:hover {
+            background: rgba(26, 77, 46, 0.1);
+            border-color: rgba(26, 77, 46, 0.2);
         }
 
         .user-avatar {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;
-            overflow: hidden;
-            background: var(--accent);
             color: var(--white);
+            font-size: 1rem;
         }
 
         .user-avatar img {
@@ -250,19 +388,19 @@
 
         .user-name {
             font-weight: 600;
+            font-size: 0.9rem;
             color: var(--primary);
-            font-size: 0.95rem;
         }
 
         .user-dropdown {
             position: absolute;
-            top: 100%;
+            top: calc(100% + 10px);
             right: 0;
-            background: var(--white);
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-            padding: 0.75rem 0;
             min-width: 200px;
+            background: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-hover);
+            padding: 0.5rem 0;
             opacity: 0;
             visibility: hidden;
             transform: translateY(-10px);
@@ -276,48 +414,36 @@
             transform: translateY(0);
         }
 
-        .user-dropdown a {
+        .dropdown-item {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem 1.5rem;
+            gap: 0.8rem;
+            padding: 0.8rem 1.2rem;
             color: var(--dark);
             transition: var(--transition);
         }
 
-        .user-dropdown a:hover {
+        .dropdown-item:hover {
             background: rgba(26, 77, 46, 0.05);
             color: var(--primary);
+            padding-left: 1.5rem;
         }
 
-        .user-dropdown .divider {
+        .dropdown-divider {
             height: 1px;
-            background: #eee;
+            background: rgba(0,0,0,0.1);
             margin: 0.5rem 0;
         }
 
-        .logout-btn {
-            width: 100%;
-            text-align: left;
-            padding: 0.75rem 1.5rem;
-            color: var(--dark);
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .logout-btn:hover {
-            background: rgba(220, 53, 69, 0.05);
-            color: #dc3545;
-        }
-
-        /* --- HERO SECTION --- */
-        .hero-section {
-            height: calc(100vh - 80px);
+        /* ==========================================================================
+           HERO SECTION
+           ========================================================================== */
+        .hero {
             position: relative;
+            height: calc(100vh - 80px);
+            min-height: 600px;
             overflow: hidden;
-            margin-top: 0;
+            background: linear-gradient(45deg, rgba(26, 77, 46, 0.9), rgba(44, 119, 68, 0.7));
         }
 
         .hero-slider {
@@ -328,7 +454,7 @@
             height: 100%;
         }
 
-        .slide {
+        .hero-slide {
             position: absolute;
             top: 0;
             left: 0;
@@ -337,144 +463,95 @@
             background-size: cover;
             background-position: center;
             opacity: 0;
-            transition: opacity 1.5s ease-in-out;
+            transition: opacity 1.2s ease;
+            transform: scale(1.05);
         }
 
-        .slide.active {
+        .hero-slide.active {
             opacity: 1;
+            transform: scale(1);
         }
 
-        .slide::after {
+        .hero-slide::after {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(45deg, rgba(26, 77, 46, 0.7), rgba(212, 160, 23, 0.5));
+            background: linear-gradient(45deg, 
+                rgba(26, 77, 46, 0.7), 
+                rgba(212, 160, 23, 0.4)
+            );
         }
 
         .hero-content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             text-align: center;
             color: var(--white);
-            z-index: 2;
-            width: 90%;
+            padding: 0 20px;
             max-width: 800px;
+            margin: 0 auto;
         }
 
         .hero-title {
-            font-family: var(--font-head);
-            font-size: 4.5rem;
+            font-size: 3.5rem;
             margin-bottom: 1.5rem;
             text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
-            animation: fadeInUp 1s ease 0.5s both;
-            line-height: 1.2;
+            line-height: 1.1;
         }
 
         .hero-subtitle {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             margin-bottom: 2.5rem;
-            animation: fadeInUp 1s ease 0.8s both;
             opacity: 0.9;
-        }
-
-        .hero-btn {
-            animation: fadeInUp 1s ease 1.1s both;
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid var(--white);
-        }
-
-        .hero-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        /* --- SECTIONS GÉNÉRALES --- */
-        .section {
-            padding: 6rem 5%;
-            position: relative;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-title h2 {
-            font-family: var(--font-head);
-            font-size: 3rem;
-            color: var(--primary);
-            margin-bottom: 1rem;
-            position: relative;
-            display: inline-block;
-            line-height: 1.2;
-        }
-
-        .section-title h2::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(90deg, var(--secondary), var(--accent));
-            border-radius: 2px;
-        }
-
-        .section-description {
-            font-size: 1.1rem;
-            color: var(--gray);
-            max-width: 600px;
-            margin: 2rem auto 0;
             line-height: 1.6;
+            max-width: 600px;
         }
 
-        /* --- BACKGROUNDS DES SECTIONS --- */
-        .section-gastronomie {
-            background: linear-gradient(135deg, #f8f6f0 0%, #fefefe 100%);
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
-        .section-contes {
-            background: linear-gradient(135deg, #f5f2eb 0%, #faf8f3 100%);
-        }
-
-        .section-regions {
-            background: linear-gradient(135deg, #e9e5db 0%, #f5f2eb 100%);
-        }
-
-        /* --- GRILLE DE CONTENUS --- */
-        .content-grid {
+        /* ==========================================================================
+           CARDS
+           ========================================================================== */
+        .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 2.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
             margin-top: 2rem;
         }
 
         .card {
             background: var(--white);
-            border-radius: var(--radius);
+            border-radius: var(--radius-lg);
             overflow: hidden;
-            box-shadow: var(--shadow);
+            box-shadow: var(--shadow-card);
             transition: var(--transition);
-            position: relative;
             height: 100%;
             display: flex;
             flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.05);
         }
 
         .card:hover {
-            transform: translateY(-15px) scale(1.02);
+            transform: translateY(-10px);
             box-shadow: var(--shadow-hover);
         }
 
-        .card-img-container {
-            height: 250px;
+        .card-media {
             position: relative;
+            height: 200px;
             overflow: hidden;
         }
 
@@ -482,11 +559,11 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
+            transition: var(--transition-slow);
         }
 
         .card:hover .card-img {
-            transform: scale(1.1);
+            transform: scale(1.05);
         }
 
         .card-overlay {
@@ -495,48 +572,51 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.3));
+            background: linear-gradient(to bottom, 
+                transparent, 
+                rgba(0,0,0,0.3)
+            );
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: var(--transition);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
         }
 
         .card:hover .card-overlay {
             opacity: 1;
         }
 
-        .card-content {
-            padding: 2rem;
+        .card-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(224, 84, 46, 0.1);
+            color: var(--accent);
+            border-radius: var(--radius-round);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-body {
+            padding: 1.5rem;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
         }
 
-        .card-tag {
-            display: inline-block;
-            padding: 0.3rem 1rem;
-            background: rgba(224, 84, 46, 0.1);
-            color: var(--accent);
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            margin-bottom: 1rem;
-            align-self: flex-start;
-        }
-
         .card-title {
-            font-family: var(--font-head);
-            font-size: 1.4rem;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
             color: var(--primary);
-            margin-bottom: 1rem;
-            line-height: 1.3;
         }
 
-        .card-excerpt {
+        .card-text {
             color: var(--gray);
             font-size: 0.95rem;
+            line-height: 1.6;
             margin-bottom: 1.5rem;
-            line-height: 1.7;
             flex-grow: 1;
         }
 
@@ -544,251 +624,256 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: auto;
-            padding-top: 1rem;
-            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(0,0,0,0.08);
         }
 
         .card-author {
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            font-size: 0.85rem;
             color: var(--gray);
-            font-size: 0.9rem;
         }
 
         .card-author i {
             color: var(--accent);
         }
 
-        .btn-read-more {
-            background: var(--primary);
-            color: var(--white);
-            padding: 0.5rem 1.5rem;
-            border-radius: 25px;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .btn-read-more:hover {
-            background: var(--accent);
-            transform: translateY(-2px);
-        }
-
-        /* --- SECTION LANGUES & RÉGIONS --- */
-        .section-regions {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .section-regions::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -10%;
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
-            opacity: 0.1;
-            animation: float 6s ease-in-out infinite;
+        /* ==========================================================================
+           LANGUAGES SECTION
+           ========================================================================== */
+        .languages-section {
+            background: var(--light-gray);
         }
 
         .region-tabs {
             display: flex;
             justify-content: center;
             gap: 1rem;
-            margin-bottom: 4rem;
+            margin-bottom: 3rem;
             flex-wrap: wrap;
         }
 
         .tab-btn {
-            padding: 1rem 2.5rem;
+            padding: 0.8rem 2rem;
             border: 2px solid var(--primary);
-            border-radius: 50px;
+            border-radius: var(--radius-round);
             background: transparent;
             color: var(--primary);
             font-weight: 600;
             transition: var(--transition);
-            position: relative;
-            overflow: hidden;
         }
 
-        .tab-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            transition: left 0.3s ease;
-            z-index: -1;
-        }
-
-        .tab-btn.active, .tab-btn:hover {
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: var(--primary);
             color: var(--white);
-            border-color: transparent;
-        }
-
-        .tab-btn.active::before, .tab-btn:hover::before {
-            left: 0;
+            transform: translateY(-2px);
         }
 
         .languages-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
             gap: 2rem;
-            text-align: center;
         }
 
-        .lang-bubble {
+        .language-card {
             background: var(--white);
-            padding: 2rem;
-            border-radius: 50%;
-            width: 180px;
-            height: 180px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto;
-            border: 3px solid var(--secondary);
+            padding: 2rem 1.5rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-card);
             transition: var(--transition);
-            box-shadow: var(--shadow);
-            position: relative;
-            overflow: hidden;
+            border: 2px solid transparent;
         }
 
-        .lang-bubble::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, var(--secondary), var(--accent));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            border-radius: 50%;
-        }
-        
-        .lang-bubble:hover {
-            transform: translateY(-10px) scale(1.05);
-            border-color: transparent;
+        .language-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--secondary);
         }
 
-        .lang-bubble:hover::before {
-            opacity: 1;
-        }
-
-        .lang-bubble > * {
-            position: relative;
-            z-index: 2;
-            transition: var(--transition);
-        }
-
-        .lang-bubble:hover > * {
-            color: var(--white);
-        }
-
-        .lang-bubble i {
+        .language-icon {
             font-size: 2.5rem;
+            color: var(--primary);
             margin-bottom: 1rem;
-            color: var(--secondary);
         }
 
-        .lang-bubble:hover i {
-            transform: scale(1.2);
-            color: var(--white);
-        }
-
-        .lang-name {
-            font-size: 1.1rem;
+        .language-name {
             font-weight: 600;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.3rem;
+            color: var(--dark);
         }
 
-        .lang-region {
+        .language-region {
             font-size: 0.85rem;
-            opacity: 0.8;
+            color: var(--gray);
         }
 
-        /* --- MESSAGES D'ALERTE --- */
+        /* ==========================================================================
+           EMPTY STATES
+           ========================================================================== */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 2px dashed rgba(26, 77, 46, 0.2);
+        }
+
+        .empty-icon {
+            font-size: 3.5rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary);
+        }
+
+        .empty-text {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 2rem;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ==========================================================================
+           ALERTS
+           ========================================================================== */
         .alert {
             position: fixed;
             top: 100px;
             left: 50%;
-            transform: translateX(-50%);
-            padding: 1rem 2rem;
-            border-radius: 10px;
+            transform: translateX(-50%) translateY(-20px);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-md);
             font-weight: 500;
-            border-left: 4px solid;
-            max-width: 600px;
+            max-width: 500px;
             width: 90%;
             z-index: 9999;
-            animation: fadeInUp 0.5s ease;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: slideDown 0.3s ease forwards;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            backdrop-filter: blur(10px);
+            border-left: 4px solid;
         }
 
         .alert-success {
-            background: #d4edda;
+            background: rgba(40, 167, 69, 0.1);
             color: #155724;
             border-left-color: #28a745;
         }
 
         .alert-error {
-            background: #f8d7da;
+            background: rgba(220, 53, 69, 0.1);
             color: #721c24;
             border-left-color: #dc3545;
         }
 
-        /* --- ÉTAT VIDE --- */
-        .empty-state {
-            text-align: center;
-            grid-column: 1 / -1;
-            padding: 3rem;
-            color: var(--gray);
+        /* ==========================================================================
+           MOBILE MENU
+           ========================================================================== */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 20px;
+            background: transparent;
+            padding: 0;
         }
 
-        .empty-state i {
-            font-size: 3rem;
-            color: var(--secondary);
-            margin-bottom: 1rem;
-            opacity: 0.5;
+        .mobile-menu-btn span {
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
         }
 
-        .empty-state h3 {
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
-            color: var(--primary);
+        .mobile-menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
         }
 
-        .empty-state p {
-            font-size: 1.1rem;
-            margin-bottom: 1.5rem;
+        .mobile-menu-btn.active span:nth-child(2) {
+            opacity: 0;
         }
 
-        /* --- RESPONSIVE --- */
+        .mobile-menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* ==========================================================================
+           ANIMATIONS
+           ========================================================================== */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==========================================================================
+           UTILITY CLASSES
+           ========================================================================== */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .mb-4 { margin-bottom: 2rem; }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mt-4 { margin-top: 2rem; }
+        .d-flex { display: flex; }
+        .align-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .w-100 { width: 100%; }
+
+        /* ==========================================================================
+           RESPONSIVE DESIGN
+           ========================================================================== */
         @media (max-width: 1024px) {
-            .hero-title { font-size: 3.5rem; }
-            .section-title h2 { font-size: 2.5rem; }
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2.2rem; }
+            .hero-title { font-size: 3rem; }
+            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+            .languages-grid { grid-template-columns: repeat(3, 1fr); }
         }
 
         @media (max-width: 768px) {
-            .navbar { padding: 1rem 5%; }
-            .nav-links { gap: 1.5rem; }
-            .hero-title { font-size: 2.8rem; }
-            .hero-subtitle { font-size: 1.1rem; }
-            .section { padding: 4rem 5%; }
-            .section-title h2 { font-size: 2.2rem; }
-            .content-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
-            .languages-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
-            .lang-bubble { width: 150px; height: 150px; padding: 1.5rem; }
-            .user-name { display: none; }
-        }
-
-        @media (max-width: 640px) {
-            .nav-links { 
+            .navbar { padding: 0.8rem 5%; }
+            .nav-menu {
                 position: fixed;
                 top: 80px;
                 left: 0;
@@ -796,7 +881,7 @@
                 background: var(--white);
                 flex-direction: column;
                 padding: 2rem;
-                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
                 transform: translateY(-100%);
                 opacity: 0;
                 visibility: hidden;
@@ -804,31 +889,48 @@
                 z-index: 999;
             }
             
-            .nav-links.active {
+            .nav-menu.active {
                 transform: translateY(0);
                 opacity: 1;
                 visibility: visible;
             }
             
             .mobile-menu-btn {
-                display: block;
-                background: none;
-                font-size: 1.5rem;
-                color: var(--primary);
+                display: flex;
             }
             
-            .hero-title { font-size: 2.2rem; }
-            .section-title h2 { font-size: 1.8rem; }
-            .languages-grid { grid-template-columns: 1fr; }
-            .content-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+            .section { padding: 4rem 0; }
+            .section-header { margin-bottom: 3rem; }
+            .cards-grid { grid-template-columns: 1fr; max-width: 400px; margin: 2rem auto; }
+            .languages-grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+            .user-name { display: none; }
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 576px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+            .hero { height: calc(100vh - 70px); min-height: 500px; }
             .hero-title { font-size: 2rem; }
-            .hero-subtitle { font-size: 1rem; }
-            .section-title h2 { font-size: 1.6rem; }
-            .tab-btn { padding: 0.75rem 1.5rem; font-size: 0.9rem; }
-            .lang-bubble { width: 140px; height: 140px; padding: 1rem; }
+            .hero-subtitle { font-size: 1rem; padding: 0 1rem; }
+            .hero-actions { flex-direction: column; width: 100%; max-width: 250px; }
+            .hero-actions .btn { width: 100%; }
+            .section { padding: 3rem 0; }
+            .section-subtitle { font-size: 1rem; padding: 0 1rem; }
+            .languages-grid { grid-template-columns: 1fr; max-width: 300px; margin: 0 auto; }
+            .region-tabs { flex-direction: column; align-items: center; }
+            .tab-btn { width: 100%; max-width: 250px; }
+            .card-body { padding: 1.2rem; }
+        }
+
+        @media (max-width: 380px) {
+            .logo { font-size: 1.5rem; }
+            .logo-img { height: 35px; }
+            .hero-title { font-size: 1.8rem; }
+            .hero-subtitle { font-size: 0.9rem; }
+            .btn { padding: 0.6rem 1.2rem; font-size: 0.9rem; }
+            .card-media { height: 180px; }
         }
     </style>
 </head>
@@ -837,95 +939,104 @@
     <!-- Messages de session -->
     @if(session('success'))
         <div class="alert alert-success" id="success-alert">
-            {{ session('success') }}
+            <i class="fas fa-check-circle"></i>
+            <span>{{ session('success') }}</span>
         </div>
     @endif
 
     @if(session('error'))
         <div class="alert alert-error" id="error-alert">
-            {{ session('error') }}
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ session('error') }}</span>
         </div>
     @endif
 
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
-        <div class="logo-container">
-            <a href="{{ route('front.accueil') }}" class="logo-link">
+        <div class="nav-container">
+            <a href="{{ route('front.accueil') }}" class="logo">
                 <img src="{{ URL::asset('adminlte/img/logoculture__2_-removebg-preview.png') }}" 
                      alt="BéninCulture Logo" 
                      class="logo-img">
-                <span class="logo-text">Bénin<span>Culture</span></span>
+                Bénin<span>Culture</span>
             </a>
-        </div>
 
-        <!-- Menu Desktop -->
-        <div class="nav-links" id="navLinks">
-            <a href="#gastronomie" class="nav-link">Gastronomie</a>
-            <a href="#contes" class="nav-link">Contes & Légendes</a>
-            <a href="#regions" class="nav-link">Régions</a>
-            
-            @auth
-                <a href="{{ route('front.create') }}" class="btn btn-cta">
-                    <i class="fas fa-plus"></i> Créer un contenu
-                </a>
-            @endauth
-        </div>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="#gastronomie" class="nav-link">Gastronomie</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#contes" class="nav-link">Contes & Légendes</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#regions" class="nav-link">Régions</a>
+                </li>
+            </ul>
 
-        <!-- Bouton menu mobile -->
-        <button class="mobile-menu-btn" id="mobileMenuBtn" style="display: none;">
-            <i class="fas fa-bars"></i>
-        </button>
+            <div class="nav-actions">
+                @auth
+                    <a href="{{ route('front.create') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i>
+                        <span>Créer</span>
+                    </a>
 
-        <!-- Menu utilisateur -->
-        @auth
-            <div class="user-menu">
-                <div class="user-info">
-                    @php
-                        $user = Auth::user();
-                        $sexe = strtolower($user->sexe ?? '');
-                        $avatarIcon = $sexe === 'femme' ? 'bi-person-fill' : 'bi-person';
-                        $hasPhoto = $user->photo && file_exists(storage_path('app/public/' . $user->photo));
-                        $photoUrl = $hasPhoto ? asset('storage/' . $user->photo) : null;
-                    @endphp
+                    <div class="user-menu">
+                        <div class="user-trigger">
+                            @php
+                                $user = Auth::user();
+                                $sexe = strtolower($user->sexe ?? '');
+                                $avatarIcon = $sexe === 'femme' ? 'bi-person-fill' : 'bi-person';
+                                $hasPhoto = $user->photo && file_exists(storage_path('app/public/' . $user->photo));
+                                $photoUrl = $hasPhoto ? asset('storage/' . $user->photo) : null;
+                            @endphp
 
-                    <div class="user-avatar">
-                        @if($hasPhoto)
-                            <img src="{{ $photoUrl }}" alt="Photo de profil">
-                        @else
-                            <i class="{{ $avatarIcon }}"></i>
-                        @endif
+                            <div class="user-avatar">
+                                @if($hasPhoto)
+                                    <img src="{{ $photoUrl }}" alt="Photo de profil">
+                                @else
+                                    <i class="{{ $avatarIcon }}"></i>
+                                @endif
+                            </div>
+                            <span class="user-name">{{ $user->prenom ?? 'Utilisateur' }}</span>
+                        </div>
+                        
+                        <div class="user-dropdown">
+                            <a href="{{ route('profile.edit') }}" class="dropdown-item">
+                                <i class="bi bi-person"></i>
+                                <span>Mon profil</span>
+                            </a>
+                            <a href="{{ route('front.create') }}" class="dropdown-item">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Créer un contenu</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form method="POST" action="{{ route('logout') }}" class="w-100">
+                                @csrf
+                                <button type="submit" class="dropdown-item w-100">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Déconnexion</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                    <span class="user-name">{{ $user->prenom ?? 'Utilisateur' }}</span>
-                </div>
-                
-                <div class="user-dropdown">
-                    <a href="{{ route('profile.edit') }}">
-                        <i class="bi bi-person"></i>
-                        <span>Mon profil</span>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Connexion</span>
                     </a>
-                    <a href="{{ route('front.create') }}">
-                        <i class="bi bi-plus-circle"></i>
-                        <span>Créer un contenu</span>
-                    </a>
-                    <div class="divider"></div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="logout-btn">
-                            <i class="bi bi-box-arrow-right"></i>
-                            <span>Déconnexion</span>
-                        </button>
-                    </form>
-                </div>
+                @endauth
+
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
             </div>
-        @else
-            <a href="{{ route('login') }}" class="btn btn-cta">
-                <i class="fas fa-sign-in-alt"></i> Connexion
-            </a>
-        @endauth
+        </div>
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero-section">
+    <section class="hero">
         <div class="hero-slider">
             @php
                 $slides = [
@@ -937,7 +1048,7 @@
             @endphp
             
             @foreach($slides as $index => $slide)
-                <div class="slide {{ $index === 0 ? 'active' : '' }}" 
+                <div class="hero-slide {{ $index === 0 ? 'active' : '' }}" 
                      style="background-image: url('{{ $slide }}')"></div>
             @endforeach
         </div>
@@ -950,191 +1061,212 @@
             </p>
             
             @guest
-                <a href="{{ route('login') }}" class="btn btn-cta hero-btn">
-                    <i class="fas fa-plane-departure"></i> Commencer le voyage
-                </a>
+                <div class="hero-actions">
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plane-departure"></i>
+                        <span>Commencer le voyage</span>
+                    </a>
+                </div>
             @endguest
         </div>
     </section>
 
-    <!-- Section Gastronomie -->
-    <section id="gastronomie" class="section section-gastronomie">
-        <div class="section-title">
-            <h2>Saveurs & Culture</h2>
-            <p class="section-description">
-                Découvrez les dernières recettes traditionnelles partagées par notre communauté
-            </p>
-        </div>
+    <!-- Gastronomie Section -->
+    <section id="gastronomie" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Saveurs & Culture</h2>
+                <p class="section-subtitle">
+                    Découvrez les dernières recettes traditionnelles partagées par notre communauté
+                </p>
+            </div>
 
-        <div class="content-grid">
-            @forelse($gastronomie_contenus as $contenu)
-                <article class="card">
-                    <div class="card-img-container">
-                        @php
-                            $mediaUrl = $contenu->media && $contenu->media->isNotEmpty() 
-                                ? asset('storage/' . $contenu->media->first()->chemin)
-                                : asset('adminlte/img/default-food.jpg');
-                        @endphp
-                        <img src="{{ $mediaUrl }}" 
-                             alt="{{ $contenu->titre }}" 
-                             class="card-img">
-                        <div class="card-overlay"></div>
-                    </div>
-                    
-                    <div class="card-content">
-                        <span class="card-tag">
-                            {{ $contenu->typeContenue->nom ?? 'Recette' }}
-                        </span>
-                        <h3 class="card-title">{{ $contenu->titre }}</h3>
-                        <p class="card-excerpt">
-                            {{ Str::limit($contenu->texte, 120) }}
-                        </p>
-                        
-                        <div class="card-footer">
-                            <div class="card-author">
-                                <i class="fas fa-user"></i>
-                                <span>{{ $contenu->auteur->prenom ?? 'Auteur' }}</span>
+            <div class="cards-grid">
+                @forelse($gastronomie_contenus as $contenu)
+                    <div class="card">
+                        <div class="card-media">
+                            @php
+                                $mediaUrl = $contenu->media && $contenu->media->isNotEmpty() 
+                                    ? asset('storage/' . $contenu->media->first()->chemin)
+                                    : asset('adminlte/img/default-food.jpg');
+                            @endphp
+                            <img src="{{ $mediaUrl }}" 
+                                 alt="{{ $contenu->titre }}" 
+                                 class="card-img">
+                            <div class="card-overlay">
+                                <span class="card-tag">
+                                    {{ $contenu->typeContenue->nom ?? 'Recette' }}
+                                </span>
                             </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <h3 class="card-title">{{ $contenu->titre }}</h3>
+                            <p class="card-text">
+                                {{ Str::limit($contenu->texte, 100) }}
+                            </p>
                             
-                            @auth
-                                <a href="{{ route('front.show', $contenu->id) }}" 
-                                   class="btn btn-read-more">
-                                    Lire la suite
-                                </a>
-                            @else
-                                <a href="{{ route('login') }}" 
-                                   class="btn btn-read-more" 
-                                   onclick="showLoginMessage()">
-                                    Lire la suite
-                                </a>
-                            @endauth
+                            <div class="card-footer">
+                                <div class="card-author">
+                                    <i class="fas fa-user"></i>
+                                    <span>{{ $contenu->auteur->prenom ?? 'Auteur' }}</span>
+                                </div>
+                                
+                                @auth
+                                    <a href="{{ route('front.show', $contenu->id) }}" 
+                                       class="btn btn-primary btn-sm">
+                                        <i class="fas fa-book-open"></i>
+                                        <span>Lire</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('login') }}" 
+                                       class="btn btn-primary btn-sm"
+                                       onclick="showLoginMessage()">
+                                        <i class="fas fa-lock"></i>
+                                        <span>Lire</span>
+                                    </a>
+                                @endauth
+                            </div>
                         </div>
                     </div>
-                </article>
-            @empty
-                <div class="empty-state">
-                    <i class="fas fa-utensils"></i>
-                    <h3>Aucune recette disponible</h3>
-                    <p>Soyez le premier à partager une recette traditionnelle !</p>
-                    
-                    @auth
-                        <a href="{{ route('front.create') }}" class="btn btn-cta">
-                            <i class="fas fa-plus"></i> Créer une recette
-                        </a>
-                    @endauth
-                </div>
-            @endforelse
+                @empty
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-utensils empty-icon"></i>
+                        <h3 class="empty-title">Aucune recette disponible</h3>
+                        <p class="empty-text">Soyez le premier à partager une recette traditionnelle !</p>
+                        
+                        @auth
+                            <a href="{{ route('front.create') }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                                <span>Créer une recette</span>
+                            </a>
+                        @endauth
+                    </div>
+                @endforelse
+            </div>
         </div>
     </section>
 
-    <!-- Section Contes & Légendes -->
-    <section id="contes" class="section section-contes">
-        <div class="section-title">
-            <h2>Contes & Légendes</h2>
-            <p class="section-description">
-                Explorez les histoires, légendes et traditions orales du Bénin
-            </p>
-        </div>
+    <!-- Contes Section -->
+    <section id="contes" class="section" style="background: var(--light-gray);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Contes & Légendes</h2>
+                <p class="section-subtitle">
+                    Explorez les histoires, légendes et traditions orales du Bénin
+                </p>
+            </div>
 
-        <div class="content-grid">
-            @forelse($contes_contenus as $contenu)
-                <article class="card">
-                    <div class="card-img-container">
-                        @php
-                            $mediaUrl = $contenu->media && $contenu->media->isNotEmpty() 
-                                ? asset('storage/' . $contenu->media->first()->chemin)
-                                : asset('adminlte/img/default-story.jpg');
-                        @endphp
-                        <img src="{{ $mediaUrl }}" 
-                             alt="{{ $contenu->titre }}" 
-                             class="card-img">
-                        <div class="card-overlay"></div>
-                    </div>
-                    
-                    <div class="card-content">
-                        <span class="card-tag">
-                            {{ $contenu->typeContenue->nom ?? 'Conte' }}
-                        </span>
-                        <h3 class="card-title">{{ $contenu->titre }}</h3>
-                        <p class="card-excerpt">
-                            {{ Str::limit($contenu->texte, 120) }}
-                        </p>
-                        
-                        <div class="card-footer">
-                            <div class="card-author">
-                                <i class="fas fa-user"></i>
-                                <span>{{ $contenu->auteur->prenom ?? 'Auteur' }}</span>
+            <div class="cards-grid">
+                @forelse($contes_contenus as $contenu)
+                    <div class="card">
+                        <div class="card-media">
+                            @php
+                                $mediaUrl = $contenu->media && $contenu->media->isNotEmpty() 
+                                    ? asset('storage/' . $contenu->media->first()->chemin)
+                                    : asset('adminlte/img/default-story.jpg');
+                            @endphp
+                            <img src="{{ $mediaUrl }}" 
+                                 alt="{{ $contenu->titre }}" 
+                                 class="card-img">
+                            <div class="card-overlay">
+                                <span class="card-tag">
+                                    {{ $contenu->typeContenue->nom ?? 'Conte' }}
+                                </span>
                             </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <h3 class="card-title">{{ $contenu->titre }}</h3>
+                            <p class="card-text">
+                                {{ Str::limit($contenu->texte, 100) }}
+                            </p>
                             
-                            @auth
-                                <a href="{{ route('front.show', $contenu->id) }}" 
-                                   class="btn btn-read-more">
-                                    Lire la suite
-                                </a>
-                            @else
-                                <a href="{{ route('login') }}" 
-                                   class="btn btn-read-more" 
-                                   onclick="showLoginMessage()">
-                                    Lire la suite
-                                </a>
-                            @endauth
+                            <div class="card-footer">
+                                <div class="card-author">
+                                    <i class="fas fa-user"></i>
+                                    <span>{{ $contenu->auteur->prenom ?? 'Auteur' }}</span>
+                                </div>
+                                
+                                @auth
+                                    <a href="{{ route('front.show', $contenu->id) }}" 
+                                       class="btn btn-primary btn-sm">
+                                        <i class="fas fa-book-open"></i>
+                                        <span>Lire</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('login') }}" 
+                                       class="btn btn-primary btn-sm"
+                                       onclick="showLoginMessage()">
+                                        <i class="fas fa-lock"></i>
+                                        <span>Lire</span>
+                                    </a>
+                                @endauth
+                            </div>
                         </div>
                     </div>
-                </article>
-            @empty
-                <div class="empty-state">
-                    <i class="fas fa-book-open"></i>
-                    <h3>Aucun conte disponible</h3>
-                    <p>Partagez les légendes et histoires traditionnelles !</p>
-                    
-                    @auth
-                        <a href="{{ route('front.create') }}" class="btn btn-cta">
-                            <i class="fas fa-plus"></i> Créer un conte
-                        </a>
-                    @endauth
-                </div>
-            @endforelse
+                @empty
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-book-open empty-icon"></i>
+                        <h3 class="empty-title">Aucun conte disponible</h3>
+                        <p class="empty-text">Partagez les légendes et histoires traditionnelles !</p>
+                        
+                        @auth
+                            <a href="{{ route('front.create') }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                                <span>Créer un conte</span>
+                            </a>
+                        @endauth
+                    </div>
+                @endforelse
+            </div>
         </div>
     </section>
 
-    <!-- Section Régions & Langues -->
-    <section id="regions" class="section section-regions">
-        <div class="section-title">
-            <h2>Régions & Langues</h2>
-            <p class="section-description">
-                Découvrez la mosaïque culturelle et linguistique qui fait la richesse du Bénin
-            </p>
-        </div>
+    <!-- Régions & Langues Section -->
+    <section id="regions" class="section languages-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Régions & Langues</h2>
+                <p class="section-subtitle">
+                    Découvrez la mosaïque culturelle et linguistique qui fait la richesse du Bénin
+                </p>
+            </div>
 
-        <div class="region-tabs">
-            <button class="tab-btn active">Littoral & Sud</button>
-            <button class="tab-btn">Centre (Collines)</button>
-            <button class="tab-btn">Nord (Atacora/Borgou)</button>
-        </div>
+            <div class="region-tabs">
+                <button class="tab-btn active">Littoral & Sud</button>
+                <button class="tab-btn">Centre (Collines)</button>
+                <button class="tab-btn">Nord (Atacora/Borgou)</button>
+            </div>
 
-        <div class="languages-grid">
-            @forelse($langues as $langue)
-                <div class="lang-bubble">
-                    <i class="fas fa-comments"></i>
-                    <h4 class="lang-name">{{ $langue->nom }}</h4>
-                    <small class="lang-region">
-                        {{ $langue->region->nom_region ?? 'Bénin' }}
-                    </small>
-                </div>
-            @empty
-                <div class="empty-state" style="grid-column: 1 / -1;">
-                    <i class="fas fa-language"></i>
-                    <h3>Aucune langue répertoriée</h3>
-                    <p>Les informations linguistiques seront bientôt disponibles.</p>
-                </div>
-            @endforelse
+            <div class="languages-grid">
+                @forelse($langues as $langue)
+                    <div class="language-card">
+                        <div class="language-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h4 class="language-name">{{ $langue->nom }}</h4>
+                        <p class="language-region">
+                            {{ $langue->region->nom_region ?? 'Bénin' }}
+                        </p>
+                    </div>
+                @empty
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-language empty-icon"></i>
+                        <h3 class="empty-title">Aucune langue répertoriée</h3>
+                        <p class="empty-text">Les informations linguistiques seront bientôt disponibles.</p>
+                    </div>
+                @endforelse
+            </div>
         </div>
     </section>
 
     <script>
-        // Slider Hero
+        // ==========================================================================
+        // HERO SLIDER
+        // ==========================================================================
         let currentSlide = 0;
-        const slides = document.querySelectorAll('.slide');
+        const slides = document.querySelectorAll('.hero-slide');
         
         function showSlide(n) {
             slides.forEach(slide => slide.classList.remove('active'));
@@ -1146,110 +1278,136 @@
             showSlide(currentSlide + 1);
         }
         
-        // Change slide toutes les 5 secondes
         setInterval(nextSlide, 5000);
-        
-        // Navigation scroll effect
-        window.addEventListener('scroll', function() {
+
+        // ==========================================================================
+        // NAVBAR SCROLL EFFECT
+        // ==========================================================================
+        window.addEventListener('scroll', () => {
             const navbar = document.getElementById('navbar');
-            if (window.scrollY > 100) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
         });
-        
-        // Menu mobile
+
+        // ==========================================================================
+        // MOBILE MENU
+        // ==========================================================================
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const navLinks = document.getElementById('navLinks');
+        const navMenu = document.getElementById('navMenu');
         
-        if (mobileMenuBtn && navLinks) {
-            mobileMenuBtn.addEventListener('click', function() {
-                navLinks.classList.toggle('active');
-                mobileMenuBtn.innerHTML = navLinks.classList.contains('active') 
-                    ? '<i class="fas fa-times"></i>' 
-                    : '<i class="fas fa-bars"></i>';
+        if (mobileMenuBtn && navMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenuBtn.classList.toggle('active');
+                navMenu.classList.toggle('active');
             });
             
             // Fermer le menu au clic sur un lien
             document.querySelectorAll('.nav-link').forEach(link => {
                 link.addEventListener('click', () => {
-                    navLinks.classList.remove('active');
-                    mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                    mobileMenuBtn.classList.remove('active');
+                    navMenu.classList.remove('active');
                 });
             });
-        }
-        
-        // Afficher/masquer le menu mobile selon la taille de l'écran
-        function checkScreenSize() {
-            if (mobileMenuBtn && navLinks) {
-                if (window.innerWidth <= 640) {
-                    mobileMenuBtn.style.display = 'block';
-                } else {
-                    mobileMenuBtn.style.display = 'none';
-                    navLinks.classList.remove('active');
-                    mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            
+            // Vérifier la taille de l'écran
+            function checkScreenSize() {
+                if (window.innerWidth > 768) {
+                    mobileMenuBtn.classList.remove('active');
+                    navMenu.classList.remove('active');
                 }
             }
+            
+            window.addEventListener('resize', checkScreenSize);
+            checkScreenSize();
         }
-        
-        window.addEventListener('resize', checkScreenSize);
-        checkScreenSize();
-        
-        // Animation on scroll
+
+        // ==========================================================================
+        // REGION TABS
+        // ==========================================================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Retirer la classe active de tous les boutons
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                
+                // Ajouter la classe active au bouton cliqué
+                this.classList.add('active');
+                
+                // Ici, vous pourriez filtrer les langues par région
+                const region = this.textContent;
+                console.log('Filtrer par région:', region);
+            });
+        });
+
+        // ==========================================================================
+        // ANIMATIONS ON SCROLL
+        // ==========================================================================
         const observerOptions = {
             threshold: 0.1,
             rootMargin: '0px 0px -50px 0px'
         };
         
-        const observer = new IntersectionObserver(function(entries) {
+        const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.style.animation = 'fadeInUp 1s ease forwards';
+                    entry.target.style.animation = 'slideUp 0.6s ease forwards';
+                    observer.unobserve(entry.target);
                 }
             });
         }, observerOptions);
         
-        // Observer les cartes et autres éléments
-        document.querySelectorAll('.card, .lang-bubble').forEach(el => {
+        // Observer les cartes et cartes de langues
+        document.querySelectorAll('.card, .language-card').forEach(el => {
             el.style.opacity = '0';
             observer.observe(el);
         });
-        
-        // Tab functionality
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                
-                // Ici, vous pourriez ajouter une logique pour filtrer par région
-                const region = this.textContent;
-                console.log('Filtrer par région:', region);
-            });
-        });
-        
-        // Message de connexion
+
+        // ==========================================================================
+        // LOGIN MESSAGE
+        // ==========================================================================
         function showLoginMessage() {
-            alert('Veuillez vous connecter pour lire la suite de ce contenu.');
+            // Créer une notification
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-error';
+            notification.innerHTML = `
+                <i class="fas fa-info-circle"></i>
+                <span>Veuillez vous connecter pour accéder à ce contenu.</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Supprimer après 3 secondes
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(-50%) translateY(-20px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+            
             return false;
         }
-        
-        // Auto-hide alerts after 5 seconds
-        document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
+
+        // ==========================================================================
+        // AUTO-HIDE ALERTS
+        // ==========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
                 const alerts = document.querySelectorAll('.alert');
                 alerts.forEach(alert => {
-                    alert.style.transition = 'opacity 0.5s ease';
+                    alert.style.transition = 'all 0.3s ease';
                     alert.style.opacity = '0';
-                    setTimeout(() => alert.remove(), 500);
+                    alert.style.transform = 'translateX(-50%) translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
                 });
-            }, 5000);
+            }, 4000);
         });
-        
-        // Smooth scroll pour les ancres
+
+        // ==========================================================================
+        // SMOOTH SCROLL
+        // ==========================================================================
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
+            anchor.addEventListener('click', function(e) {
                 e.preventDefault();
+                
                 const targetId = this.getAttribute('href');
                 if (targetId === '#') return;
                 
@@ -1261,6 +1419,15 @@
                     });
                 }
             });
+        });
+
+        // ==========================================================================
+        // INITIAL LOAD ANIMATION
+        // ==========================================================================
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.3s ease';
+            document.body.style.opacity = '1';
         });
     </script>
 </body>
