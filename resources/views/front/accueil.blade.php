@@ -15,15 +15,15 @@
            VARIABLES & RESET
            ========================================================================== */
         :root {
-            --primary: #1a4d2e;           /* Vert Forêt */
-            --primary-light: #2c7744;     /* Vert clair */
-            --secondary: #d4a017;         /* Or/Ocre */
-            --accent: #e0542e;            /* Terre cuite */
-            --light: #f9f7f2;             /* Blanc cassé */
-            --light-gray: #f5f5f5;        /* Gris clair */
-            --dark: #2c2c2c;              /* Texte principal */
-            --gray: #666;                 /* Texte secondaire */
-            --white: #ffffff;             /* Blanc pur */
+            --primary: #1a4d2e;
+            --primary-light: #2c7744;
+            --secondary: #d4a017;
+            --accent: #e0542e;
+            --light: #f9f7f2;
+            --light-gray: #f5f5f5;
+            --dark: #2c2c2c;
+            --gray: #666;
+            --white: #ffffff;
             --shadow: 0 8px 25px rgba(0,0,0,0.08);
             --shadow-hover: 0 15px 35px rgba(0,0,0,0.12);
             --shadow-card: 0 5px 15px rgba(0,0,0,0.05);
@@ -553,17 +553,39 @@
             position: relative;
             height: 200px;
             overflow: hidden;
+            background: linear-gradient(45deg, var(--light-gray), #e8e8e8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .card-img {
+        .media-loading {
+            color: var(--secondary);
+            font-size: 2rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        .card-media-content {
             width: 100%;
             height: 100%;
             object-fit: cover;
             transition: var(--transition-slow);
         }
 
-        .card:hover .card-img {
+        .card:hover .card-media-content {
             transform: scale(1.05);
+        }
+
+        .media-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .media-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .card-overlay {
@@ -840,6 +862,11 @@
             }
         }
 
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
         /* ==========================================================================
            UTILITY CLASSES
            ========================================================================== */
@@ -936,6 +963,23 @@
 </head>
 <body>
 
+    <!-- DEBUG: Afficher les chemins -->
+    <div style="display: none;">
+        <?php
+        // DEBUG: Voir les chemins exacts
+        echo "=== DEBUG INFO ===<br>";
+        foreach($gastronomie_contenus as $contenu) {
+            if($contenu->media && $contenu->media->isNotEmpty()) {
+                $media = $contenu->media->first();
+                echo "Contenu: " . $contenu->titre . "<br>";
+                echo "Chemin DB: " . $media->chemin . "<br>";
+                echo "Storage::url(): " . Storage::url($media->chemin) . "<br>";
+                echo "asset('storage/'): " . asset('storage/' . $media->chemin) . "<br><br>";
+            }
+        }
+        ?>
+    </div>
+
     <!-- Messages de session -->
     @if(session('success'))
         <div class="alert alert-success" id="success-alert">
@@ -986,7 +1030,7 @@
                                 $user = Auth::user();
                                 $sexe = strtolower($user->sexe ?? '');
                                 $avatarIcon = $sexe === 'femme' ? 'bi-person-fill' : 'bi-person';
-                                $hasPhoto = $user->photo && file_exists(storage_path('app/public/' . $user->photo));
+                                $hasPhoto = $user->photo && file_exists(public_path('storage/' . $user->photo));
                                 $photoUrl = $hasPhoto ? asset('storage/' . $user->photo) : null;
                             @endphp
 
@@ -1086,13 +1130,40 @@
                     <div class="card">
                         <div class="card-media">
                             @php
-                                $mediaUrl = $contenu->media && $contenu->media->isNotEmpty() 
-                                    ? asset('storage/' . $contenu->media->first()->chemin)
-                                    : asset('adminlte/img/default-food.jpg');
+                                $mediaUrl = null;
+                                $isVideo = false;
+                                
+                                if ($contenu->media && $contenu->media->isNotEmpty()) {
+                                    $media = $contenu->media->first();
+                                    $chemin = $media->chemin;
+                                    
+                                    // SOLUTION SIMPLE : Utiliser asset() avec le chemin tel quel
+                                    // car vos logs montrent que le serveur essaie d'accéder à /storage/medias/
+                                    $mediaUrl = asset('storage/' . $chemin);
+                                    
+                                    // Vérifier si c'est une vidéo
+                                    $extension = strtolower(pathinfo($chemin, PATHINFO_EXTENSION));
+                                    $isVideo = in_array($extension, ['mp4', 'mov', 'avi', 'wmv', 'flv', 'webm', 'ogg']);
+                                }
                             @endphp
-                            <img src="{{ $mediaUrl }}" 
-                                 alt="{{ $contenu->titre }}" 
-                                 class="card-img">
+                            
+                            @if($mediaUrl && $isVideo)
+                                <video class="media-video card-media-content" muted loop playsinline preload="metadata">
+                                    <source src="{{ $mediaUrl }}" type="video/mp4">
+                                    Votre navigateur ne supporte pas la vidéo.
+                                </video>
+                            @elseif($mediaUrl)
+                                <img src="{{ $mediaUrl }}" 
+                                     alt="{{ $contenu->titre }}" 
+                                     class="media-image card-media-content"
+                                     loading="lazy"
+                                     onerror="handleImageError(this, '{{ $chemin ?? '' }}')">
+                            @else
+                                <div class="media-loading">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                            @endif
+                            
                             <div class="card-overlay">
                                 <span class="card-tag">
                                     {{ $contenu->typeContenue->nom ?? 'Recette' }}
@@ -1103,7 +1174,7 @@
                         <div class="card-body">
                             <h3 class="card-title">{{ $contenu->titre }}</h3>
                             <p class="card-text">
-                                {{ Str::limit($contenu->texte, 100) }}
+                                {{ Str::limit(strip_tags($contenu->texte), 100) }}
                             </p>
                             
                             <div class="card-footer">
@@ -1162,13 +1233,38 @@
                     <div class="card">
                         <div class="card-media">
                             @php
-                                $mediaUrl = $contenu->media && $contenu->media->isNotEmpty() 
-                                    ? asset('storage/' . $contenu->media->first()->chemin)
-                                    : asset('adminlte/img/default-story.jpg');
+                                $mediaUrl = null;
+                                $isVideo = false;
+                                
+                                if ($contenu->media && $contenu->media->isNotEmpty()) {
+                                    $media = $contenu->media->first();
+                                    $chemin = $media->chemin;
+                                    
+                                    // Même solution que pour la gastronomie
+                                    $mediaUrl = asset('storage/' . $chemin);
+                                    
+                                    $extension = strtolower(pathinfo($chemin, PATHINFO_EXTENSION));
+                                    $isVideo = in_array($extension, ['mp4', 'mov', 'avi', 'wmv', 'flv', 'webm', 'ogg']);
+                                }
                             @endphp
-                            <img src="{{ $mediaUrl }}" 
-                                 alt="{{ $contenu->titre }}" 
-                                 class="card-img">
+                            
+                            @if($mediaUrl && $isVideo)
+                                <video class="media-video card-media-content" muted loop playsinline preload="metadata">
+                                    <source src="{{ $mediaUrl }}" type="video/mp4">
+                                    Votre navigateur ne supporte pas la vidéo.
+                                </video>
+                            @elseif($mediaUrl)
+                                <img src="{{ $mediaUrl }}" 
+                                     alt="{{ $contenu->titre }}" 
+                                     class="media-image card-media-content"
+                                     loading="lazy"
+                                     onerror="handleImageError(this, '{{ $chemin ?? '' }}')">
+                            @else
+                                <div class="media-loading">
+                                    <i class="fas fa-book-open"></i>
+                                </div>
+                            @endif
+                            
                             <div class="card-overlay">
                                 <span class="card-tag">
                                     {{ $contenu->typeContenue->nom ?? 'Conte' }}
@@ -1179,7 +1275,7 @@
                         <div class="card-body">
                             <h3 class="card-title">{{ $contenu->titre }}</h3>
                             <p class="card-text">
-                                {{ Str::limit($contenu->texte, 100) }}
+                                {{ Str::limit(strip_tags($contenu->texte), 100) }}
                             </p>
                             
                             <div class="card-footer">
@@ -1300,7 +1396,6 @@
                 navMenu.classList.toggle('active');
             });
             
-            // Fermer le menu au clic sur un lien
             document.querySelectorAll('.nav-link').forEach(link => {
                 link.addEventListener('click', () => {
                     mobileMenuBtn.classList.remove('active');
@@ -1308,7 +1403,6 @@
                 });
             });
             
-            // Vérifier la taille de l'écran
             function checkScreenSize() {
                 if (window.innerWidth > 768) {
                     mobileMenuBtn.classList.remove('active');
@@ -1325,17 +1419,10 @@
         // ==========================================================================
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', function() {
-                // Retirer la classe active de tous les boutons
                 document.querySelectorAll('.tab-btn').forEach(b => {
                     b.classList.remove('active');
                 });
-                
-                // Ajouter la classe active au bouton cliqué
                 this.classList.add('active');
-                
-                // Ici, vous pourriez filtrer les langues par région
-                const region = this.textContent;
-                console.log('Filtrer par région:', region);
             });
         });
 
@@ -1356,17 +1443,120 @@
             });
         }, observerOptions);
         
-        // Observer les cartes et cartes de langues
         document.querySelectorAll('.card, .language-card').forEach(el => {
             el.style.opacity = '0';
             observer.observe(el);
         });
 
         // ==========================================================================
+        // VIDEO AUTOPLAY ON HOVER
+        // ==========================================================================
+        document.querySelectorAll('.media-video').forEach(video => {
+            const card = video.closest('.card');
+            
+            card.addEventListener('mouseenter', () => {
+                video.play().catch(e => {
+                    console.log('Video autoplay failed:', e);
+                });
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                video.pause();
+                video.currentTime = 0;
+            });
+        });
+
+        // ==========================================================================
+        // IMAGE ERROR HANDLING
+        // ==========================================================================
+        function handleImageError(img, chemin) {
+            console.error('❌ Image failed to load:', img.src);
+            console.log('Chemin:', chemin);
+            
+            const baseUrl = window.location.origin;
+            const fileName = chemin.split('/').pop();
+            
+            // Essayer différentes URLs
+            const alternatives = [
+                // URL actuelle
+                img.src,
+                
+                // URL avec /storage/
+                baseUrl + '/storage/' + chemin,
+                
+                // URL directe (sans /storage/)
+                baseUrl + '/' + chemin,
+                
+                // URL avec juste le nom du fichier
+                baseUrl + '/storage/' + fileName
+            ];
+            
+            console.log('Trying alternatives:', alternatives);
+            
+            // Tester les alternatives
+            testImageAlternatives(img, alternatives);
+        }
+
+        function testImageAlternatives(img, alternatives) {
+            let currentIndex = 0;
+            
+            function testNext() {
+                if (currentIndex >= alternatives.length) {
+                    // Afficher le placeholder
+                    showPlaceholder(img);
+                    return;
+                }
+                
+                const testUrl = alternatives[currentIndex];
+                const testImg = new Image();
+                
+                testImg.onload = function() {
+                    console.log('✅ Image works:', testUrl);
+                    img.src = testUrl;
+                    img.onerror = null;
+                };
+                
+                testImg.onerror = function() {
+                    currentIndex++;
+                    setTimeout(testNext, 100);
+                };
+                
+                testImg.src = testUrl;
+            }
+            
+            testNext();
+        }
+
+        function showPlaceholder(img) {
+            const card = img.closest('.card');
+            const cardMedia = card.querySelector('.card-media');
+            const cardTitle = card.querySelector('.card-title')?.textContent.toLowerCase() || '';
+            
+            const placeholder = document.createElement('div');
+            placeholder.className = 'media-loading';
+            
+            let iconClass = 'fas fa-image';
+            if (cardTitle.includes('recette') || cardTitle.includes('gastronomie')) {
+                iconClass = 'fas fa-utensils';
+            } else if (cardTitle.includes('conte') || cardTitle.includes('histoire')) {
+                iconClass = 'fas fa-book-open';
+            }
+            
+            placeholder.innerHTML = `<i class="${iconClass}"></i>`;
+            
+            cardMedia.innerHTML = '';
+            cardMedia.appendChild(placeholder);
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'card-overlay';
+            overlay.innerHTML = '<span class="card-tag">Image non disponible</span>';
+            cardMedia.appendChild(overlay);
+        }
+
+        // ==========================================================================
         // LOGIN MESSAGE
         // ==========================================================================
         function showLoginMessage() {
-            // Créer une notification
             const notification = document.createElement('div');
             notification.className = 'alert alert-error';
             notification.innerHTML = `
@@ -1376,8 +1566,8 @@
             
             document.body.appendChild(notification);
             
-            // Supprimer après 3 secondes
             setTimeout(() => {
+                notification.style.transition = 'all 0.3s ease';
                 notification.style.opacity = '0';
                 notification.style.transform = 'translateX(-50%) translateY(-20px)';
                 setTimeout(() => notification.remove(), 300);
@@ -1387,9 +1577,27 @@
         }
 
         // ==========================================================================
-        // AUTO-HIDE ALERTS
+        // DEBUG FUNCTIONS
         // ==========================================================================
         document.addEventListener('DOMContentLoaded', () => {
+            console.log('=== DEBUG MODE ===');
+            
+            // Afficher toutes les URLs dans la console
+            document.querySelectorAll('.media-image').forEach((img, index) => {
+                console.log(`Image ${index + 1}:`, img.src);
+                
+                // Tester si l'image se charge
+                const testImg = new Image();
+                testImg.onload = function() {
+                    console.log(`✅ Image ${index + 1} loaded successfully`);
+                };
+                testImg.onerror = function() {
+                    console.error(`❌ Image ${index + 1} failed to load`);
+                };
+                testImg.src = img.src;
+            });
+            
+            // Auto-hide alerts
             setTimeout(() => {
                 const alerts = document.querySelectorAll('.alert');
                 alerts.forEach(alert => {
